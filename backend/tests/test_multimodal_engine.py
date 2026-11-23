@@ -46,3 +46,21 @@ def test_stations_off_the_road_map_cannot_start_or_end_a_trip(country):
     assert engine._rail_nodes == {french}
     # Trains may still cross the border.
     assert engine.get_rail_segment(french, foreign).distance_km == 400
+
+
+def test_station_choice_prefers_the_station_next_to_the_destination():
+    # Paris→Hendaye shape: in plain km, stopping at S (680 + 9.7) beats H (689.5 + 0.8).
+    class Matcher:
+        def find_nearest_stations(self, lat, lon, limit, uics):
+            if lat > 47:
+                return [{"code_uic": "P", "distance_km": 0.5}]
+            return [{"code_uic": "H", "distance_km": 0.8}, {"code_uic": "S", "distance_km": 9.7}]
+
+    graph = nx.Graph()
+    for uic, lat in (("P", 48.85), ("S", 43.39), ("H", 43.35)):
+        graph.add_node(uic, name=uic, lat=lat, lon=-1.7)
+    graph.add_edge("P", "S", distance_km=680, duration_seconds=16000)
+    graph.add_edge("S", "H", distance_km=9.5, duration_seconds=600)
+    engine = MultimodalRoutingEngine(matcher=Matcher(), rail_graph=graph)
+    origin, destination = engine._select_station_pair((48.85, 2.35), (43.36, -1.77))
+    assert destination["code_uic"] == "H"
