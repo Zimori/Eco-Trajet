@@ -41,7 +41,8 @@ describe("calculateMultimodalRoutes", () => {
     mockFetch(true);
     const routes = await calculateMultimodalRoutes({ lat: 48, lng: 2 }, { lat: 49, lng: 3 });
     const labels = routes.map((r) => r.label);
-    expect(labels).toEqual(expect.arrayContaining(["Car only", "Train + car", "Bus only", "Bike only", "Walk only", "Bus + Plane + Bus"]));
+    // 465 km of road, 134 km straight line: too far to walk or bike, too short to fly
+    expect(labels.sort()).toEqual(["Bus only", "Car only", "Train + car"]);
     expect(new Set(labels).size).toBe(labels.length);
 
     const train = routes.find((r) => r.label === "Train + car")!;
@@ -79,6 +80,30 @@ describe("calculateMultimodalRoutes", () => {
     const bus = routes.find((r) => r.label === "Bus only")!;
     expect(bus.geometry.coordinates).toEqual([[2, 48], [3, 49]]);
     expect(bus.distance).toBeGreaterThan(130000); // ~134 km as the crow flies
+  });
+
+  // Each threshold checked on both sides; the plane uses the straight line (lat 48 → 50.7 ≈ 300 km).
+  it.each([
+    { roadKm: 5, toLat: 48.04, walk: true, bike: true, plane: false },
+    { roadKm: 5.1, toLat: 48.04, walk: false, bike: true, plane: false },
+    { roadKm: 30, toLat: 48.2, walk: false, bike: true, plane: false },
+    { roadKm: 30.1, toLat: 48.2, walk: false, bike: false, plane: false },
+    { roadKm: 400, toLat: 50.6, walk: false, bike: false, plane: false },
+    { roadKm: 400, toLat: 50.8, walk: false, bike: false, plane: true },
+  ])("only offers modes that fit the distance ($roadKm km road, to lat $toLat)", async ({ roadKm, toLat, walk, bike, plane }) => {
+    const sized = { code: "Ok", routes: [{ ...road.routes[0], distance: roadKm * 1000 }] };
+    mockFetch(true, async () => response(sized));
+    const labels = (await calculateMultimodalRoutes({ lat: 48, lng: 2 }, { lat: toLat, lng: 2 })).map((r) => r.label);
+    expect(labels.includes("Walk only")).toBe(walk);
+    expect(labels.includes("Bike only")).toBe(bike);
+    expect(labels.includes("Bus + Plane + Bus")).toBe(plane);
+    expect(labels).toEqual(expect.arrayContaining(["Car only", "Bus only"]));
+  });
+
+  it("refuses a trip whose departure and destination are the same place", async () => {
+    mockFetch(true);
+    await expect(calculateMultimodalRoutes({ lat: 48, lng: 2 }, { lat: 48, lng: 2 })).rejects.toThrow(RouteRequestError);
+    expect(global.fetch).not.toHaveBeenCalled();
   });
 
   it.each([

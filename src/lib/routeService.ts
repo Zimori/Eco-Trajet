@@ -120,6 +120,11 @@ const G_CO2_PER_KM = { car: 160, bus: 113, plane: 285 };
 const KMH = { fallbackCar: 80, bus: 60, bike: 20, walk: 5, plane: 700 };
 const AIRPORT_TRANSFER_S = 1800;
 const AIRPORT_WAIT_S = 1800;
+// Modes offered only where they make sense: walk ~1 h, bike ~1 h 30 at the speeds above.
+// No plane under 300 km (straight line): the train or the car always wins there.
+const MAX_ROAD_KM = { walk: 5, bike: 30 };
+const MIN_FLIGHT_KM = 300;
+const SAME_PLACE_KM = 0.05;
 
 interface RoadRoute {
   distance: number;
@@ -226,6 +231,10 @@ export async function calculateMultimodalRoutes(
   origin: Coordinates,
   destination: Coordinates,
 ): Promise<RouteSummary[]> {
+  const straightKm = haversineKm(origin, destination);
+  if (straightKm < SAME_PLACE_KM) {
+    throw new RouteRequestError("Departure and destination are the same place.");
+  }
   const [itinerary, road] = await Promise.all([
     fetchMultimodalRoute(origin, destination),
     fetchRoadRoute(origin, destination),
@@ -241,9 +250,9 @@ export async function calculateMultimodalRoutes(
     ...(itinerary.metadata.rail_available ? [backend] : []),
     // A bus on the same roads is never faster than the car.
     roadOnly("Bus only", "bus", road, Math.max(car.duration, hours(km, KMH.bus)), grams(km, G_CO2_PER_KM.bus)),
-    roadOnly("Bike only", "bike", road, hours(km, KMH.bike), 0),
-    roadOnly("Walk only", "walk", road, hours(km, KMH.walk), 0),
-    busPlaneBus(origin, destination),
+    ...(km <= MAX_ROAD_KM.bike ? [roadOnly("Bike only", "bike", road, hours(km, KMH.bike), 0)] : []),
+    ...(km <= MAX_ROAD_KM.walk ? [roadOnly("Walk only", "walk", road, hours(km, KMH.walk), 0)] : []),
+    ...(straightKm >= MIN_FLIGHT_KM ? [busPlaneBus(origin, destination)] : []),
   ];
 
   // Fastest first (selected by default), then lowest CO2, then the best time/CO2 compromise.
