@@ -58,6 +58,9 @@ export interface RouteSummary {
   railNote?: string;
 }
 
+// The trip itself was refused (bad input, off-map point): not a backend outage.
+export class RouteRequestError extends Error {}
+
 const BACKEND_URL =
   process.env.NEXT_PUBLIC_ROUTING_API_URL ??
   "http://localhost:8000/api/v1/routing/multimodal";
@@ -101,7 +104,7 @@ export async function fetchMultimodalRoute(
     } catch {
       // Preserve the HTTP error when the backend did not return JSON.
     }
-    throw new Error(detail);
+    throw response.status < 500 ? new RouteRequestError(detail) : new Error(detail);
   }
 
   const payload: unknown = await response.json();

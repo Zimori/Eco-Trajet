@@ -1,4 +1,4 @@
-import { calculateMultimodalRoutes } from "./routeService";
+import { calculateMultimodalRoutes, RouteRequestError } from "./routeService";
 
 function response(body: unknown) {
   return { ok: true, status: 200, json: async () => body } as Response;
@@ -79,5 +79,19 @@ describe("calculateMultimodalRoutes", () => {
     const bus = routes.find((r) => r.label === "Bus only")!;
     expect(bus.geometry.coordinates).toEqual([[2, 48], [3, 49]]);
     expect(bus.distance).toBeGreaterThan(130000); // ~134 km as the crow flies
+  });
+
+  it.each([
+    [422, true],
+    [503, false],
+  ])("tells a refused trip (%i) from a backend outage", async (status, refused) => {
+    global.fetch = jest.fn(async (url: RequestInfo | URL) =>
+      String(url).includes("project-osrm")
+        ? response(road)
+        : ({ ok: false, status, json: async () => ({ detail: "nope" }) } as Response),
+    ) as jest.Mock;
+    const error = await calculateMultimodalRoutes({ lat: 48, lng: 2 }, { lat: 49, lng: 3 }).catch((e) => e);
+    expect(error.message).toBe("nope");
+    expect(error instanceof RouteRequestError).toBe(refused);
   });
 });

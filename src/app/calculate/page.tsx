@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
 import styles from "./calculate.module.css";
-import { calculateMultimodalRoutes } from "@/lib/routeService";
+import { calculateMultimodalRoutes, RouteRequestError } from "@/lib/routeService";
 import Image from "next/image";
 
 // Helpers pour l'affichage
@@ -66,6 +66,7 @@ export default function CalculatePage() {
   const [loadingDestination, setLoadingDestination] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
   const [routeError, setRouteError] = useState<string | null>(null);
+  const [backendMayBeDown, setBackendMayBeDown] = useState(false);
   const [selectedDeparture, setSelectedDeparture] = useState<Suggestion | null>(null);
   const [selectedDestination, setSelectedDestination] = useState<Suggestion | null>(null);
   const [routeSteps, setRouteSteps] = useState<Step[]>([]);
@@ -224,6 +225,7 @@ export default function CalculatePage() {
         setRouteSteps(routes[0]?.steps || []);
       } catch (error) {
         console.error("Route calculation failed:", error);
+        setBackendMayBeDown(!(error instanceof RouteRequestError));
         setRouteError(
           error instanceof Error
             ? error.message
@@ -359,7 +361,7 @@ export default function CalculatePage() {
         <div className={styles.resultsContainer} role="alert">
           <h2 className={styles.resultsTitle}>Unable to calculate the route</h2>
           <p>{routeError}</p>
-          <p>Please check that the local routing backend is running.</p>
+          {backendMayBeDown && <p>Please check that the local routing backend is running.</p>}
         </div>
       )}
 
