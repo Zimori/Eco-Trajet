@@ -362,3 +362,14 @@
   padding: 2px 8px;
   display: inline-block;
 }
+
+.stepCO2 {
+  color: #8a5a00;
+  font-weight: 700;
+  margin-left: 8px;
+  font-size: 0.98rem;
+  background: #fff4dc;
+  border-radius: 5px;
+  padding: 2px 8px;
+  white-space: nowrap;
+}
