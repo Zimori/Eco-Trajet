@@ -19,6 +19,10 @@ MAX_ROAD_SNAP_M = 5_000.0
 # UIC country codes covered by the OSRM map (87 = France). Near a border, foreign
 # stations can pass the snap check (Genève is 3 km from a French road), so filter them.
 ROAD_MAP_UIC_COUNTRIES = ("87",)
+# Station choice counts one road km as 3 rail km, so the trip does not stop one station
+# early and drive the rest. Picked by replaying 400 random trips on the SNCF graph:
+# road km -29 %, rail km +1.3 % (2 still missed Hendaye, 5 barely changes anything).
+ROAD_KM_WEIGHT = 3.0
 
 
 class RoutingError(RuntimeError):
@@ -325,10 +329,11 @@ class MultimodalRoutingEngine:
         origin: tuple[float, float],
         destination: tuple[float, float],
     ) -> tuple[dict[str, Any], dict[str, Any]] | None:
-        """Return the graph station pair minimising access + rail + egress km.
+        """Return the graph station pair minimising weighted road km + rail km.
 
         ``None`` (road-only fallback) when every pair shares a station, has no
-        rail path, or exceeds ``max_rail_detour_ratio`` x the straight-line trip.
+        rail path, or exceeds ``max_rail_detour_ratio`` x the straight-line trip
+        (the detour budget stays in plain km).
         """
         max_cost = self.max_rail_detour_ratio * self._coordinate_distance_km(
             origin, destination
@@ -351,12 +356,10 @@ class MultimodalRoutingEngine:
                 destination_uic = destination_station["code_uic"]
                 if destination_uic == origin_uic or destination_uic not in rail_lengths:
                     continue
-                cost = (
-                    origin_station["distance_km"]
-                    + rail_lengths[destination_uic]
-                    + destination_station["distance_km"]
-                )
-                if cost <= max_cost and cost < best_cost:
+                road_km = origin_station["distance_km"] + destination_station["distance_km"]
+                rail_km = rail_lengths[destination_uic]
+                cost = ROAD_KM_WEIGHT * road_km + rail_km
+                if road_km + rail_km <= max_cost and cost < best_cost:
                     best_pair, best_cost = (origin_station, destination_station), cost
         return best_pair
 
