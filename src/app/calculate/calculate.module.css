@@ -299,6 +299,7 @@
   border-radius: 12px;
   box-shadow: 0 2px 8px rgba(0,0,0,0.07);
   padding: 24px 24px 16px 24px;
+  width: 100%;
   max-width: 600px;
 }
 
@@ -318,6 +319,7 @@
 
 .stepItem {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   gap: 16px;
   padding: 14px 0 14px 0;
@@ -346,7 +348,7 @@
 }
 
 .stepDesc {
-  flex: 1;
+  flex: 1 1 140px;
   color: #222;
   font-weight: 600;
   letter-spacing: 0.1px;
@@ -372,4 +374,21 @@
   border-radius: 5px;
   padding: 2px 8px;
   white-space: nowrap;
+}
+
+/* Phone: tighter box, the step row wraps (badges go under the label) */
+@media (max-width: 600px) {
+  .stepsContainer {
+    padding: 16px;
+  }
+
+  .stepItem {
+    gap: 8px;
+  }
+
+  .stepMode,
+  .stepDuration,
+  .stepCO2 {
+    margin: 0;
+  }
 }

@@ -95,6 +95,29 @@ input:checked + .slider:before {
   transform: translateX(20px);
 }
 
+/* Phone: links on their own row under the logo and the toggle */
+@media (max-width: 600px) {
+  .nav {
+    flex-wrap: wrap;
+  }
+
+  .navLinks {
+    order: 1;
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 4px 0;
+  }
+
+  .navLinks li a {
+    font-size: 0.95rem;
+  }
+
+  .navLinks li {
+    text-align: center;
+  }
+}
+
 /* Mode sans style */
 .no-style * {
   all: unset !important;
