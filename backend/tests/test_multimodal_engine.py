@@ -62,5 +62,5 @@ def test_station_choice_prefers_the_station_next_to_the_destination():
     graph.add_edge("P", "S", distance_km=680, duration_seconds=16000)
     graph.add_edge("S", "H", distance_km=9.5, duration_seconds=600)
     engine = MultimodalRoutingEngine(matcher=Matcher(), rail_graph=graph)
-    origin, destination = engine._select_station_pair((48.85, 2.35), (43.36, -1.77))
+    _, destination = engine._select_station_pair((48.85, 2.35), (43.36, -1.77))
     assert destination["code_uic"] == "H"
