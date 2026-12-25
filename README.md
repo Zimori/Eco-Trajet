@@ -75,6 +75,27 @@ curl --noproxy "*" -sS http://127.0.0.1:8000/api/v1/agent-tools/schema
 
 The schema describes the `calculate_multimodal_trip` function. Its parameters are generated from the `/api/v1/agent-tools/calculate-trip` request model (`origin` and `destination` addresses).
 
+## Trip assistant
+
+The assistant answers trip questions in plain language ("From Toulouse, which is fastest to reach: Montpellier or Bordeaux?"). A language model picks one of two tools, the tools call the API above, and the model is told to use only the figures they return. It has no data on bookings, prices or live timetables and declines those questions.
+
+It works with any OpenAI-compatible chat completions API, hosted or local. With the backend running:
+
+```bash
+export LLM_BASE_URL=http://localhost:11434/v1 LLM_MODEL=your_model   # and LLM_API_KEY if needed
+PYTHONPATH=backend python -m app.assistant "How much CO2 for Paris to Lyon?"
+```
+
+The same tools are available to MCP clients over stdio:
+
+```bash
+PYTHONPATH=backend python -m app.assistant.mcp_server
+```
+
+Both read the backend address from `TRIP_API_URL` (default `http://127.0.0.1:8000`).
+
+Measured on 2026-12-25 on 20 questions, three runs, with `claude-haiku-5-5`: right tool and arguments 20/20 in each run, right outcome 19, 18 and 19 out of 20, and 2 answers per run flagged for a number absent from the tool results. Read one by one, the flagged answers contained no wrong trip figure, but 6 of the 60 answers were in the wrong language. The model was called through a command line that emulates tool calling, on a small set of easy questions: see [the full results and their limits](backend/bench/ASSISTANT_RESULTS.md).
+
 ## Local setup
 
 ### Backend
