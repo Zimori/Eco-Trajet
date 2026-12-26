@@ -26,6 +26,9 @@ backend/data/*.csv
 backend/data/*.zip
 !backend/data/.gitkeep
 
+# Punctuality data, MLflow database and models (backend/ml)
+backend/data/ml/
+
 # Next.js
 .next/
 out/
