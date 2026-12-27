@@ -5,7 +5,7 @@ import React from 'react';
 
 jest.mock('next/image', () => ({
   __esModule: true,
-  // Utilise une fonction qui retourne un élément JSX natif sans utiliser <img /> directement
+  // A plain element: next/image needs the Next.js runtime
   default: (props: Record<string, unknown>) => {
     return React.createElement('img', { ...props });
   },

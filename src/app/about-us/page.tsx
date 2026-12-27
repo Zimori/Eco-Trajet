@@ -44,12 +44,9 @@ export default function AboutUsPage() {
       <section className={styles.section}>
         <h2>Project</h2>
         <p>
-          Créer une application web interactive permettant de comparer les émissions de CO₂ selon différents modes de transport destinée au grand public en crowdsourcing (en mode interactif).
-          L’application devra :
-
-          Permettre aux utilisateurs d’entrer un itinéraire et d’obtenir une estimation des émissions de CO₂ selon plusieurs modes de transport.
-          Fournir une visualisation graphique des résultats (graphiques, cartes interactives…).
-          S’appuyer sur des données réelles (facteurs d’émission officiels, API externes...).
+          An interactive web app, open to everyone, that compares the CO₂ emissions of different modes of transport.
+          Enter a trip to get an estimate of its emissions for several modes, see the results on an interactive map,
+          and rely on real data: official emission factors and external APIs.
         </p>
       </section>
 
@@ -65,8 +62,8 @@ export default function AboutUsPage() {
                 <div className={styles.photoPlaceholder}></div>
               </div>
               <div className={styles.memberDetails}>
-                <p><strong>Numéro étudiant:</strong> [REDACTED]</p>
-                <p><strong>Rôle:</strong> Frontend and Backend Developer</p>
+                <p><strong>Student number:</strong> [REDACTED]</p>
+                <p><strong>Role:</strong> Frontend and Backend Developer</p>
                 <p><strong>Contact:</strong> <a href="mailto:[REDACTED]">[REDACTED]</a></p>
               </div>
             </div>
@@ -80,8 +77,8 @@ export default function AboutUsPage() {
                 <div className={styles.photoPlaceholder}></div>
               </div>
               <div className={styles.memberDetails}>
-                <p><strong>Numéro étudiant:</strong> [REDACTED]</p>
-                <p><strong>Rôle:</strong> VM Specialist</p>
+                <p><strong>Student number:</strong> [REDACTED]</p>
+                <p><strong>Role:</strong> VM Specialist</p>
                 <p><strong>Contact:</strong> <a href="mailto:[REDACTED]">[REDACTED]</a></p>
               </div>
             </div>
@@ -95,8 +92,8 @@ export default function AboutUsPage() {
                 <div className={styles.photoPlaceholder}></div>
               </div>
               <div className={styles.memberDetails}>
-                <p><strong>Numéro étudiant:</strong> [REDACTED]</p>
-                <p><strong>Rôle:</strong> UI/UX Designer</p>
+                <p><strong>Student number:</strong> [REDACTED]</p>
+                <p><strong>Role:</strong> UI/UX Designer</p>
                 <p><strong>Contact:</strong> <a href="mailto:[REDACTED]">[REDACTED]</a></p>
               </div>
             </div>
@@ -110,8 +107,8 @@ export default function AboutUsPage() {
                 <div className={styles.photoPlaceholder}></div>
               </div>
               <div className={styles.memberDetails}>
-                <p><strong>Numéro étudiant:</strong> [REDACTED]</p>
-                <p><strong>Rôle:</strong> VM and Frontend Developer</p>
+                <p><strong>Student number:</strong> [REDACTED]</p>
+                <p><strong>Role:</strong> VM and Frontend Developer</p>
                 <p><strong>Contact:</strong> <a href="mailto:[REDACTED]">[REDACTED]</a></p>
               </div>
             </div>
@@ -125,8 +122,8 @@ export default function AboutUsPage() {
                 <div className={styles.photoPlaceholder}></div>
               </div>
               <div className={styles.memberDetails}>
-                <p><strong>Numéro étudiant:</strong> [REDACTED]</p>
-                <p><strong>Rôle:</strong> Backend Developer</p>
+                <p><strong>Student number:</strong> [REDACTED]</p>
+                <p><strong>Role:</strong> Backend Developer</p>
                 <p><strong>Contact:</strong> <a href="mailto:[REDACTED]">[REDACTED]</a></p>
               </div>
             </div>
@@ -140,8 +137,8 @@ export default function AboutUsPage() {
                 <div className={styles.photoPlaceholder}></div>
               </div>
               <div className={styles.memberDetails}>
-                <p><strong>Numéro étudiant:</strong> [REDACTED]</p>
-                <p><strong>Rôle:</strong> Database Specialist</p>
+                <p><strong>Student number:</strong> [REDACTED]</p>
+                <p><strong>Role:</strong> Database Specialist</p>
                 <p><strong>Contact:</strong> <a href="mailto:[REDACTED]">[REDACTED]</a></p> 
               </div>
             </div>
@@ -160,7 +157,7 @@ export default function AboutUsPage() {
               <div className={styles.professorPlaceholder}></div>
             </div>
             <div className={styles.professorDetails}>
-              <p><strong>Rôle:</strong> Responsable de l&apos;UE, Orga, Support</p>
+              <p><strong>Role:</strong> Course lead, organisation, support</p>
               <p><strong>Contact:</strong> <a href="mailto:[REDACTED]">[REDACTED]</a></p>
             </div>
           </section>
@@ -172,7 +169,7 @@ export default function AboutUsPage() {
               <div className={styles.professorPlaceholder}></div>
             </div>
             <div className={styles.professorDetails}>
-              <p><strong>Rôle:</strong> Support BD</p>
+              <p><strong>Role:</strong> Database support</p>
               <p><strong>Contact:</strong> <a href="mailto:[REDACTED]">[REDACTED]</a></p>
             </div>
           </section>
@@ -184,7 +181,7 @@ export default function AboutUsPage() {
               <div className={styles.professorPlaceholder}></div>
             </div>
             <div className={styles.professorDetails}>
-              <p><strong>Rôle:</strong> Support Prog Web</p>
+              <p><strong>Role:</strong> Web programming support</p>
               <p><strong>Contact:</strong> <a href="mailto:[REDACTED]">[REDACTED]</a></p>
             </div>
           </section>

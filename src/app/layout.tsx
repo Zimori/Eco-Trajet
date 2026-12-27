@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Eco Trajet",
-  description: "Calculer votre empreinte carbone, réduire votre impact",
+  description: "Calculate your carbon footprint, reduce your impact",
 };
 
 export default function RootLayout({
@@ -29,7 +29,7 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <Header /> {/**/}
+        <Header />
         <div key="layout-children">{children}</div>
       </body>
     </html>

@@ -21,7 +21,7 @@ describe('WhyItMattersPage', () => {
     expect(screen.getByText(/eco-friendly decisions/i)).toBeInTheDocument();
 
     expect(screen.getByRole('heading', { level: 2, name: 'They Talk About It' })).toBeInTheDocument();
-    expect(screen.getByText('Mobilité et climat : vous avez dit urgence ?')).toBeInTheDocument();
+    expect(screen.getByText('Mobility and climate: did you say emergency? (in French)')).toBeInTheDocument();
     expect(screen.getByText('Cerema')).toBeInTheDocument();
   });
 });

@@ -25,8 +25,8 @@ export default function Header() {
             <Image
               src="/images/logoHome.png"
               alt="EcoTrajet home"
-              width={30} // Largeur de l'image
-              height={20} // Hauteur de l'image
+              width={30}
+              height={20}
               style={{ width: "auto", height: "auto" }}
             />
           </Link>

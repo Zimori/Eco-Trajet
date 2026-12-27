@@ -14,18 +14,18 @@ export default function WhyItMattersPage() {
 
   const articles = [
     {
-      title: "Mobilité et climat : vous avez dit urgence ?",
+      title: "Mobility and climate: did you say emergency? (in French)",
       source: "Cerema",
       url: "https://www.cerema.fr/fr/actualites/mobilite-climat-vous-avez-dit-urgence",
       imageUrl: "/images/why-it-matters/cerema-forest-co2.png",
-      preview: "Analyse des solutions de mobilité durable et focus sur l’impact individuel sur le climat.",
+      preview: "A review of sustainable mobility solutions, with a focus on each person’s impact on the climate.",
     },
     {
-      title: "Qualité de l’air : Sources de pollution et effets sur la santé",
-      source: "Ministère de la Santé",
+      title: "Air quality: sources of pollution and health effects (in French)",
+      source: "French Ministry of Health",
       url: "https://sante.gouv.fr/sante-et-environnement/air-exterieur/qualite-de-l-air-exterieur-10984/article/qualite-de-l’air-sources-de-pollution-et-effets-sur-la-sante",
       imageUrl: "/images/why-it-matters/air_france.png",
-      preview: "Facteurs de pollution atmosphérique liés au transport et impacts sur la santé publique en zones urbaines.",
+      preview: "How transport pollutes the air, and what it does to public health in cities.",
     },
     {
       title: "Ambient (outdoor) air pollution",

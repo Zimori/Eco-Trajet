@@ -106,7 +106,7 @@ beforeAll(async () => {
               <button 
                 className="searchButton" 
                 onClick={handleSearch}
-                title="Rechercher le point de départ"
+                title="Search the departure"
               >
                 🔍
               </button>
@@ -125,7 +125,7 @@ beforeAll(async () => {
               <button 
                 className="searchButton" 
                 onClick={handleSearch}
-                title="Rechercher la destination"
+                title="Search the destination"
               >
                 🔍
               </button>
@@ -175,7 +175,6 @@ beforeAll(async () => {
   CalculatePage = (await import('../page')).default;
 });
 
-// Définir une interface pour le typage de routeInfo
 interface RouteInfo {
   distance: number;
   duration: number;
@@ -199,7 +198,7 @@ describe('CalculatePage', () => {
     fireEvent.change(screen.getByPlaceholderText('Destination'), { target: { value: 'Lyon' } });
 
     // Click on the search buttons
-    const searchButtons = screen.getAllByTitle(/Rechercher/);
+    const searchButtons = screen.getAllByTitle(/Search the/);
     fireEvent.click(searchButtons[0]);
     fireEvent.click(searchButtons[1]);
 

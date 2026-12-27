@@ -5,7 +5,7 @@
   align-items: center;
   justify-content: space-between;
   height: 100vh;
-  background-color: #e0f2e9; /* Vert clair */
+  background-color: #e0f2e9;
   font-family: 'Manrope', sans-serif;
   padding: 0 140px;
 }
@@ -18,7 +18,7 @@
 .title {
   font-size: 3rem;
   font-weight: 700;
-  color: #064420; /* Vert foncé */
+  color: #064420;
 }
 
 .subtitle {

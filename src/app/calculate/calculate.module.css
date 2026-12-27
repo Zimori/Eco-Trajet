@@ -87,7 +87,7 @@
   cursor: wait;
 }
 
-/* Styles liste de suggestions */
+/* Suggestion list */
 
 .suggestions {
   position: absolute;
@@ -124,7 +124,7 @@
   background-color: #e0f2e9;
 }
 
-/* Nouvel style pour l'indicateur de chargement */
+/* Loading indicator */
 .loadingItem {
   padding: 10px 15px;
   text-align: center;
@@ -134,7 +134,7 @@
   background-color: #f9f9f9;
 }
 
-/* Nouvel style pour le message d'absence de résultats */
+/* No results message */
 .noResults {
   padding: 10px 15px;
   text-align: center;
@@ -174,7 +174,7 @@
   border: 2px solid #064420;
 }
 
-/* Styles pour les trucs de déco */
+/* Decorative images */
 
 .deco1 {
   position: absolute;
@@ -194,7 +194,7 @@
   z-index: -1;
 }
 
-/* Styles résultats du calcul */
+/* Results */
 
 .resultsContainer {
   background-color: white;

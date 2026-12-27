@@ -6,7 +6,7 @@ import styles from "./calculate.module.css";
 import { calculateMultimodalRoutes, RouteRequestError } from "@/lib/routeService";
 import Image from "next/image";
 
-// Helpers pour l'affichage
+// Display helpers
 function capitalize(str: string) {
   if (!str) return '';
   return str.charAt(0).toUpperCase() + str.slice(1);
@@ -24,7 +24,7 @@ function getModeIcon(mode: string) {
   }
 }
 
-// Import dynamique de la carte
+// Leaflet needs the browser: load the map on the client only
 const MapComponent = dynamic(() => import("@/components/MapComponent"), { ssr: false });
 
 export interface Suggestion {
@@ -42,7 +42,7 @@ export interface Step {
   geometry?: { coordinates: [number, number][] };
   from?: [number, number];
   to?: [number, number];
-  name?: string; //steps voiture
+  name?: string;
 }
 
 interface RouteInfo {
@@ -51,7 +51,7 @@ interface RouteInfo {
   co2Emissions: number;
   geometry: { coordinates: [number, number][] };
   steps?: Step[];
-  label?: string; //accès à label
+  label?: string;
   railNote?: string;
 }
 
@@ -79,16 +79,15 @@ export default function CalculatePage() {
   const departureSuggestionsRef = useRef<HTMLUListElement | null>(null);
   const destinationSuggestionsRef = useRef<HTMLUListElement | null>(null);
 
-  // Initialisation du provider OpenStreetMap côté client uniquement
+  // Load the OpenStreetMap search provider on the client only
   useEffect(() => {
     let isMounted = true;
     async function loadProvider() {
       if (typeof window !== "undefined") {
-        // Suppression de l'import CSS car il n'existe plus dans leaflet-geosearch v4+
         if (isMounted) {
           provider.current = new (await import('leaflet-geosearch')).OpenStreetMapProvider({
             params: {
-              'accept-language': 'fr',
+              'accept-language': 'en',
               countrycodes: 'fr,be,ch',
             }
           });
@@ -117,13 +116,12 @@ export default function CalculatePage() {
     };
   }, []);
 
-  // Fonction de recherche dédiée avec gestion d'état de chargement
+  // Address search
   const searchDeparture = async () => {
     if (!departure || departure.length < 2 || !provider.current) return;
     try {
       setLoadingDeparture(true);
       setShowDepartureSuggestions(false);
-      // Typage explicite du provider et des résultats
       type GeoSearchResult = { label: string; x: number; y: number };
       const searchProvider = provider.current as { search: (params: { query: string }) => Promise<GeoSearchResult[]> };
       const results = await searchProvider.search({ query: departure });
@@ -146,7 +144,6 @@ export default function CalculatePage() {
     try {
       setLoadingDestination(true);
       setShowDestinationSuggestions(false);
-      // Typage explicite du provider et des résultats
       type GeoSearchResult = { label: string; x: number; y: number };
       const searchProvider = provider.current as { search: (params: { query: string }) => Promise<GeoSearchResult[]> };
       const results = await searchProvider.search({ query: destination });
@@ -200,7 +197,7 @@ export default function CalculatePage() {
     }, 200);
   };
 
-  // Calcul itinéraire, émissions de CO2 (uniquement si les deux points sont sélectionnés)
+  // Compute the routes once both places are picked
   useEffect(() => {
     const fetchRoute = async () => {
       setRouteInfo(null);
@@ -210,7 +207,6 @@ export default function CalculatePage() {
       if (!selectedDeparture || !selectedDestination) return;
       try {
         setLoading(true);
-        // On utilise les coordonnées du point sélectionné
         const departureCoords = {
           lat: selectedDeparture.y,
           lng: selectedDeparture.x
@@ -238,7 +234,7 @@ export default function CalculatePage() {
     fetchRoute();
   }, [selectedDeparture, selectedDestination]);
 
-  // Formatage data
+  // Formatting
   const formatDistance = (meters: number) => {
     return meters < 1000
       ? `${meters} m`
@@ -258,7 +254,7 @@ export default function CalculatePage() {
 
   return (
     <div className={styles.container}>
-      {/* Images décoratives */}
+      {/* Decorative images */}
       <Image
         src="/images/calculate/deco1.png"
         alt="Decoration 1"
@@ -274,12 +270,12 @@ export default function CalculatePage() {
         height={300}
       />
 
-      {/* Contenu principal */}
+      {/* Main content */}
       <h1 className={styles.title}>Calculate Your Carbon Footprint</h1>
       <p className={styles.subtitle}>Compare CO₂ emissions for your trip</p>
 
       <div className={styles.form}>
-        {/* Champ de départ avec bouton de recherche */}
+        {/* Departure field */}
         <form className={styles.inputWithButton} onSubmit={(e) => { e.preventDefault(); searchDeparture(); }}>
           <div className={styles.inputWrapper} ref={departureInputRef}>
             <input
@@ -311,13 +307,13 @@ export default function CalculatePage() {
             className={styles.searchButton}
             type="submit"
             disabled={loadingDeparture}
-            title="Rechercher le point de départ"
+            title="Search the departure"
           >
-            {loadingDeparture ? '...' : '🔍'} {/* bouton de recherche */}
+            {loadingDeparture ? '...' : '🔍'}
           </button>
         </form>
 
-        {/* Champ de destination avec bouton de recherche */}
+        {/* Destination field */}
         <form className={styles.inputWithButton} onSubmit={(e) => { e.preventDefault(); searchDestination(); }}>
           <div className={styles.inputWrapper} ref={destinationInputRef}>
             <input
@@ -350,7 +346,7 @@ export default function CalculatePage() {
             className={styles.searchButton}
             type="submit"
             disabled={loadingDestination}
-            title="Rechercher la destination"
+            title="Search the destination"
           >
             {loadingDestination ? '...' : '🔍'}
           </button>
@@ -440,7 +436,7 @@ export default function CalculatePage() {
         <div className={styles.stepsContainer}>
           <h3 className={styles.stepsTitle}>Trip steps</h3>
           <ol className={styles.stepsList}>
-            {/* Cas spécial pour Car only: une seule ligne récapitulative + déroulable */}
+            {/* Car only: one summary line that unfolds */}
             {routeInfo?.label === 'Car only' ? (
               <li className={styles.stepItem}>
                 <details>
