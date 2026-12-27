@@ -65,6 +65,8 @@ curl --noproxy "*" -sS \
 
 The result contains route segments, totals, and metadata.
 
+A train segment can carry `expected_late_share`: the share of late trains expected on that route this month. It is `null` for most station pairs (see [Late trains](#late-trains)).
+
 ### GET /api/v1/agent-tools/schema
 
 This endpoint exposes the tool schema for an agent.
@@ -145,6 +147,19 @@ The project keeps data local and explicit:
 - the stations of that graph are written as GeoJSON for the spatial index
 
 This avoids a heavier database layer for the first version and keeps the routing pipeline readable.
+
+## Late trains
+
+SNCF publishes, per month, how many TGV and Intercités trains arrived late on each route. `backend/ml/` predicts that share for the next 3 months. It says nothing about one given train.
+
+```bash
+pip install -r backend/requirements-ml.txt
+make delay-model   # download, train, compare with the current model, export
+```
+
+On the last 12 months (2025-10 to 2026-09), never used for training, gradient boosting has a mean error of 4.94 points against 5.55 for the route's past average, the best of three baselines. It covers 151 station pairs, mostly to and from Paris. Data, method, results and limits: [docs/delay-risk.md](docs/delay-risk.md).
+
+The API only reads the exported file, and works without it.
 
 ## Engineering choices
 
