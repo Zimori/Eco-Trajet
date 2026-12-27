@@ -1,0 +1,59 @@
+name: Delay model
+
+on:
+  schedule:
+    - cron: "0 6 5 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency: delay-model
+
+jobs:
+  retrain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: backend
+        shell: bash
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements-ml.txt pytest
+      - run: python -m pytest tests/ml
+      # The runner is empty each time: the champion comes from the last successful run.
+      - name: Restore the MLflow registry
+        run: |
+          run_id=$(gh run list --workflow delay-model.yml --branch "$GITHUB_REF_NAME" \
+            --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          if [ -z "$run_id" ] || ! gh run download "$run_id" --name registry --dir data/ml; then
+            echo "::warning::No previous registry: the best baseline starts as champion."
+          fi
+      - run: python -m ml.data
+      - run: python -m ml.train | tee data/ml/train.txt
+      - run: python -m ml.drift | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: registry
+          path: |
+            backend/data/ml/mlflow.db
+            backend/data/ml/mlruns
+          retention-days: 90
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: results
+          path: |
+            backend/data/expected_late_share.json
+            backend/data/ml/drift.md
+            backend/data/ml/manifest.json
+            backend/data/ml/train.txt
+          retention-days: 90
+          if-no-files-found: error

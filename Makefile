@@ -1,7 +1,11 @@
-.PHONY: seed test backend-test frontend-test run osrm-download osrm-data
+.PHONY: seed delay-model test backend-test frontend-test run osrm-download osrm-data
 
 seed:
 	python backend/scripts/seed_data.py
+
+# Needs backend/requirements-ml.txt
+delay-model:
+	cd backend && python -m ml.data && python -m ml.train && python -m ml.drift
 
 backend-test:
 	PYTHONPATH=backend python -m pytest backend/tests

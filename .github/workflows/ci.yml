@@ -22,6 +22,9 @@ jobs:
       - run: python scripts/seed_data.py --offline-demo
       - run: ruff check .
       - run: python -m pytest tests
+      # After the API tests, which must pass without the training dependencies.
+      - run: pip install -r requirements-ml.txt
+      - run: python -m pytest tests/ml
 
   frontend:
     runs-on: ubuntu-latest
