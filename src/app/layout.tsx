@@ -37,7 +37,7 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <Header />
-        <div key="layout-children">{children}</div>
+        <main>{children}</main>
       </body>
     </html>
   );

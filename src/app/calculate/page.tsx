@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import dynamic from "next/dynamic";
 import styles from "./calculate.module.css";
 import { calculateMultimodalRoutes, RouteRequestError, type RouteStep, type RouteSummary } from "@/lib/routeService";
-import { searchPlaces, type Suggestion } from "@/lib/geocode";
+import type { Suggestion } from "@/lib/geocode";
+import AddressField from "@/components/AddressField";
 import Image from "next/image";
 
 // Display helpers
@@ -29,14 +30,6 @@ function getModeIcon(mode: string) {
 const MapComponent = dynamic(() => import("@/components/MapComponent"), { ssr: false });
 
 export default function CalculatePage() {
-  const [departure, setDeparture] = useState<string>("");
-  const [destination, setDestination] = useState<string>("");
-  const [departureResults, setDepartureResults] = useState<Suggestion[]>([]);
-  const [destinationResults, setDestinationResults] = useState<Suggestion[]>([]);
-  const [showDepartureSuggestions, setShowDepartureSuggestions] = useState<boolean>(false);
-  const [showDestinationSuggestions, setShowDestinationSuggestions] = useState<boolean>(false);
-  const [loadingDeparture, setLoadingDeparture] = useState<boolean>(false);
-  const [loadingDestination, setLoadingDestination] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
   const [routeError, setRouteError] = useState<string | null>(null);
   const [backendMayBeDown, setBackendMayBeDown] = useState(false);
@@ -45,106 +38,16 @@ export default function CalculatePage() {
   const [routeSteps, setRouteSteps] = useState<RouteStep[]>([]);
   const [routeInfo, setRouteInfo] = useState<RouteSummary | null>(null);
   const [allRoutes, setAllRoutes] = useState<RouteSummary[]>([]);
-  const clickedOnSuggestion = useRef<boolean>(false);
-  const departureInputRef = useRef<HTMLDivElement | null>(null);
-  const destinationInputRef = useRef<HTMLDivElement | null>(null);
-  const departureSuggestionsRef = useRef<HTMLUListElement | null>(null);
-  const destinationSuggestionsRef = useRef<HTMLUListElement | null>(null);
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      const target = event.target as Node;
-      const clickedInDepartureInput = departureInputRef.current && departureInputRef.current.contains(target);
-      const clickedInDestinationInput = destinationInputRef.current && destinationInputRef.current.contains(target);
-      const clickedInDepartureSuggestions = departureSuggestionsRef.current && departureSuggestionsRef.current.contains(target);
-      const clickedInDestinationSuggestions = destinationSuggestionsRef.current && destinationSuggestionsRef.current.contains(target);
-      if (!clickedInDepartureInput && !clickedInDepartureSuggestions) {
-        setShowDepartureSuggestions(false);
-      }
-      if (!clickedInDestinationInput && !clickedInDestinationSuggestions) {
-        setShowDestinationSuggestions(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, []);
-
-  // Address search
-  const searchDeparture = async () => {
-    if (departure.length < 2) return;
-    try {
-      setLoadingDeparture(true);
-      setShowDepartureSuggestions(false);
-      const results = await searchPlaces(departure);
-      setDepartureResults(results);
-      setShowDepartureSuggestions(results.length > 0);
-    } catch (error) {
-      console.error("Error searching for locations:", error);
-    } finally {
-      setLoadingDeparture(false);
-    }
-  };
-
-  const searchDestination = async () => {
-    if (destination.length < 2) return;
-    try {
-      setLoadingDestination(true);
-      setShowDestinationSuggestions(false);
-      const results = await searchPlaces(destination);
-      setDestinationResults(results);
-      setShowDestinationSuggestions(results.length > 0);
-    } catch (error) {
-      console.error("Error searching for locations:", error);
-    } finally {
-      setLoadingDestination(false);
-    }
-  };
-
-  const handleDepartureChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setDeparture(e.target.value);
-    setSelectedDeparture(null);
-  };
-
-  const handleDestinationChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setDestination(e.target.value);
-    setSelectedDestination(null);
-  };
-
-  const selectSuggestion = (suggestion: Suggestion, isForDeparture: boolean) => {
-    clickedOnSuggestion.current = true;
-    if (isForDeparture) {
-      setDeparture(suggestion.label);
-      setSelectedDeparture(suggestion);
-      setShowDepartureSuggestions(false);
-    } else {
-      setDestination(suggestion.label);
-      setSelectedDestination(suggestion);
-      setShowDestinationSuggestions(false);
-    }
-  };
-
-  const handleBlur = (isDeparture: boolean) => {
-    setTimeout(() => {
-      if (!clickedOnSuggestion.current) {
-        if (isDeparture) {
-          setShowDepartureSuggestions(false);
-        } else {
-          setShowDestinationSuggestions(false);
-        }
-      }
-      clickedOnSuggestion.current = false;
-    }, 200);
-  };
 
   // Compute the routes once both places are picked
   useEffect(() => {
+    let outdated = false; // a place changed while this trip was being computed
     const fetchRoute = async () => {
       setRouteInfo(null);
       setRouteSteps([]);
       setAllRoutes([]);
       setRouteError(null);
+      setLoading(false);
       if (!selectedDeparture || !selectedDestination) return;
       try {
         setLoading(true);
@@ -157,22 +60,26 @@ export default function CalculatePage() {
           lng: selectedDestination.x
         };
         const routes = await calculateMultimodalRoutes(departureCoords, destinationCoords);
+        if (outdated) return;
         setAllRoutes(routes);
         setRouteInfo(routes[0]);
         setRouteSteps(routes[0]?.steps || []);
       } catch (error) {
-        console.error("Route calculation failed:", error);
-        setBackendMayBeDown(!(error instanceof RouteRequestError));
+        if (outdated) return;
+        const refused = error instanceof RouteRequestError; // a normal answer, shown to the user
+        if (!refused) console.error("Route calculation failed:", error);
+        setBackendMayBeDown(!refused);
         setRouteError(
           error instanceof Error
             ? error.message
             : "The routing backend is unavailable.",
         );
       } finally {
-        setLoading(false);
+        if (!outdated) setLoading(false);
       }
     };
     fetchRoute();
+    return () => { outdated = true; };
   }, [selectedDeparture, selectedDestination]);
 
   // Formatting
@@ -216,82 +123,8 @@ export default function CalculatePage() {
       <p className={styles.subtitle}>Compare CO₂ emissions for your trip</p>
 
       <div className={styles.form}>
-        {/* Departure field */}
-        <form className={styles.inputWithButton} onSubmit={(e) => { e.preventDefault(); searchDeparture(); }}>
-          <div className={styles.inputWrapper} ref={departureInputRef}>
-            <input
-              type="text"
-              className={styles.inputField}
-              placeholder="Departure"
-              value={departure}
-              onChange={handleDepartureChange}
-              onBlur={() => handleBlur(true)}
-            />
-            {showDepartureSuggestions && departureResults.length > 0 && (
-              <ul className={styles.suggestions} ref={departureSuggestionsRef}>
-                {departureResults.map((result, index) => (
-                  <li
-                    key={index}
-                    onMouseDown={(e) => {
-                      e.preventDefault();
-                      selectSuggestion(result, true);
-                    }}
-                    className={styles.suggestionItem}
-                  >
-                    {result.label}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-          <button
-            className={styles.searchButton}
-            type="submit"
-            disabled={loadingDeparture}
-            title="Search the departure"
-          >
-            {loadingDeparture ? '...' : '🔍'}
-          </button>
-        </form>
-
-        {/* Destination field */}
-        <form className={styles.inputWithButton} onSubmit={(e) => { e.preventDefault(); searchDestination(); }}>
-          <div className={styles.inputWrapper} ref={destinationInputRef}>
-            <input
-              type="text"
-              className={styles.inputField}
-              placeholder="Destination"
-              value={destination}
-              onChange={handleDestinationChange}
-              onBlur={() => handleBlur(false)}
-              autoComplete="off"
-            />
-            {showDestinationSuggestions && destinationResults.length > 0 && (
-              <ul className={styles.suggestions} ref={destinationSuggestionsRef}>
-                {destinationResults.map((result, index) => (
-                  <li
-                    key={index}
-                    onMouseDown={(e) => {
-                      e.preventDefault();
-                      selectSuggestion(result, false);
-                    }}
-                    className={styles.suggestionItem}
-                  >
-                    {result.label}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-          <button
-            className={styles.searchButton}
-            type="submit"
-            disabled={loadingDestination}
-            title="Search the destination"
-          >
-            {loadingDestination ? '...' : '🔍'}
-          </button>
-        </form>
+        <AddressField label="Departure" onSelect={setSelectedDeparture} />
+        <AddressField label="Destination" onSelect={setSelectedDestination} />
       </div>
 
       {routeError && (
@@ -349,6 +182,7 @@ export default function CalculatePage() {
                 ) : (
                   <button
                     className={styles.selectButton}
+                    aria-label={`Select ${route.label}`}
                     onClick={() => {
                       setRouteInfo(route);
                       setRouteSteps(route.steps || []);
@@ -375,7 +209,7 @@ export default function CalculatePage() {
       {/*  Distance, duration and CO2 of each step */}
       {routeSteps.length > 0 && (
         <div className={styles.stepsContainer}>
-          <h3 className={styles.stepsTitle}>Trip steps</h3>
+          <h2 className={styles.stepsTitle}>Trip steps</h2>
           <ol className={styles.stepsList}>
             {routeSteps.map((step, idx) => (
               <li key={idx} className={styles.stepItem}>

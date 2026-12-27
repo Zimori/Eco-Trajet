@@ -120,7 +120,7 @@ export default function WhyItMattersPage() {
               <div key={idx} className={styles.articleCard}>
                 <Image
                   src={article.imageUrl}
-                  alt={article.title}
+                  alt=""
                   className={styles.articleImage}
                   width={300}
                   height={200}
@@ -134,6 +134,7 @@ export default function WhyItMattersPage() {
                     target="_blank"
                     rel="noopener noreferrer"
                     className={styles.articleButton}
+                    aria-label={`Read more: ${article.title}`}
                   >
                     Read more
                   </Link>

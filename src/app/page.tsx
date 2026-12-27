@@ -12,13 +12,9 @@ export default function HomePage() {
           Compare the CO₂ emissions of different transportation modes and make
           eco-friendly choices for a greener future
         </h2>
-        <Link href="/calculate">
-          <button className={styles.button}>Calculate your impact</button>
-        </Link>
+        <Link href="/calculate" className={styles.button}>Calculate your impact</Link>
       </div>
-      <div className={styles.illustration}>
-        { }
-      </div>
+      <div className={styles.illustration} role="img" aria-label="A traveller checking their phone next to a car, with a city and a map pin behind"></div>
     </div>
   );
 }

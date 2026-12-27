@@ -1,218 +1,93 @@
 /**
  * @jest-environment jsdom
  */
-
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { act, render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import '@testing-library/jest-dom';
-import React, { useState } from 'react';
+import CalculatePage from '../page';
+import { searchPlaces } from '@/lib/geocode';
+import { calculateMultimodalRoutes } from '@/lib/routeService';
 
-// Mock the required modules before importing the component
-jest.mock('next/dynamic', () => () => {
-  const DynamicComponent = () => <div data-testid="map-component" />;
-  DynamicComponent.displayName = 'MapComponent';
-  return DynamicComponent;
-});
+jest.mock('next/dynamic', () => () => function MapStub() { return <div data-testid="map-component" />; });
 
-jest.mock('leaflet-geosearch', () => ({
-  OpenStreetMapProvider: jest.fn().mockImplementation(() => ({
-    search: jest.fn().mockResolvedValue([
-      { label: 'Paris, France', x: 2.3522, y: 48.8566 },
-      { label: 'Lyon, France', x: 4.8357, y: 45.764 }
-    ])
-  }))
-}));
+jest.mock('@/lib/geocode', () => ({ searchPlaces: jest.fn() }));
+const search = searchPlaces as jest.Mock;
 
-// Mock CSS module
-jest.mock('../calculate.module.css', () => ({
-  container: 'container',
-  deco1: 'deco1',
-  deco2: 'deco2',
-  title: 'title',
-  subtitle: 'subtitle',
-  form: 'form',
-  inputWithButton: 'inputWithButton',
-  inputWrapper: 'inputWrapper',
-  inputField: 'inputField',
-  suggestions: 'suggestions',
-  suggestionItem: 'suggestionItem',
-  searchButton: 'searchButton',
-  errorMessage: 'errorMessage',
-  resultsContainer: 'resultsContainer',
-  resultsTitle: 'resultsTitle',
-  resultsGrid: 'resultsGrid',
-  resultItem: 'resultItem',
-  resultLabel: 'resultLabel',
-  resultValue: 'resultValue',
-  mapContainer: 'mapContainer',
-  stepsContainer: 'stepsContainer',
-  stepsTitle: 'stepsTitle',
-  stepsList: 'stepsList',
-  stepItem: 'stepItem',
-  stepMode: 'stepMode',
-  stepDesc: 'stepDesc',
-  stepDuration: 'stepDuration',
-  stepCO2: 'stepCO2'
-}));
-
-// Mock the routeService
 jest.mock('@/lib/routeService', () => ({
-  calculateMultimodalRoutes: jest.fn().mockResolvedValue([
-    {
-      distance: 10000, // 10.0 km
-      duration: 3600, // 1h 0min
-      co2Emissions: 500, // 500 g
-      geometry: { type: 'LineString', coordinates: [[2.3522, 48.8566], [4.8357, 45.764]] },
-      steps: [
-        { mode: 'car', description: 'Drive to Lyon', duration: 3600, co2: 500 }
-      ]
-    }
-  ]),
+  calculateMultimodalRoutes: jest.fn(),
 }));
 
-// Now import the component (after all mocks are set up)
-let CalculatePage: React.FC;
-beforeAll(async () => {
-  jest.doMock('../page', () => {
-    // Create a simplified version of the component for testing
-    return function CalculatePage() {
-      const [departure, setDeparture] = useState('');
-      const [destination, setDestination] = useState('');
-      const [routeInfo, setRouteInfo] = useState<RouteInfo | null>(null);
-      
-      const handleSearch = async () => {
-        setRouteInfo({
-          distance: 10000,
-          duration: 3600,
-          co2Emissions: 500
-        });
-      };
-      
-      return (
-        <div className="container">
-          <h1 className="title">Calculate Your Carbon Footprint</h1>
-          <p className="subtitle">Compare CO₂ emissions for your trip</p>
-          
-          <div className="form">
-            <div className="inputWithButton">
-              <div className="inputWrapper">
-                <input
-                  type="text"
-                  className="inputField"
-                  placeholder="Departure"
-                  value={departure}
-                  onChange={(e) => setDeparture(e.target.value)}
-                />
-              </div>
-              <button 
-                className="searchButton" 
-                onClick={handleSearch}
-                title="Search the departure"
-              >
-                🔍
-              </button>
-            </div>
-            
-            <div className="inputWithButton">
-              <div className="inputWrapper">
-                <input
-                  type="text"
-                  className="inputField"
-                  placeholder="Destination"
-                  value={destination}
-                  onChange={(e) => setDestination(e.target.value)}
-                />
-              </div>
-              <button 
-                className="searchButton" 
-                onClick={handleSearch}
-                title="Search the destination"
-              >
-                🔍
-              </button>
-            </div>
-          </div>
-          
-          {routeInfo && (
-            <div className="resultsContainer">
-              <h2 className="resultsTitle">Route Information</h2>
-              
-              <div className="resultsGrid">
-                <div className="resultItem">
-                  <span className="resultLabel" data-testid="distance-label">Distance:</span>
-                  <span className="resultValue" data-testid="distance-value">
-                    {routeInfo.distance < 1000 
-                      ? `${routeInfo.distance} m`
-                      : `${(routeInfo.distance / 1000).toFixed(1)} km`}
-                  </span>
-                </div>
+const route = {
+  distance: 10000, duration: 3600, co2Emissions: 500, label: 'Multimodal',
+  geometry: { type: 'LineString', coordinates: [] }, steps: [],
+};
 
-                <div className="resultItem">
-                  <span className="resultLabel" data-testid="duration-label">Duration:</span>
-                  <span className="resultValue" data-testid="duration-value">
-                    {`${Math.floor(routeInfo.duration / 3600)}h ${Math.floor((routeInfo.duration % 3600) / 60)}min`}
-                  </span>
-                </div>
-
-                <div className="resultItem">
-                  <span className="resultLabel" data-testid="emissions-label">CO₂ Emissions:</span>
-                  <span className="resultValue" data-testid="emissions-value">
-                    {routeInfo.co2Emissions} g
-                  </span>
-                </div>
-              </div>
-            </div>
-          )}
-          
-          <div className="mapContainer">
-            <div data-testid="map-component" />
-          </div>
-        </div>
-      );
-    };
-  });
-  
-  // Now import the mocked component
-  CalculatePage = (await import('../page')).default;
-});
-
-interface RouteInfo {
-  distance: number;
-  duration: number;
-  co2Emissions: number;
+async function pick(field: string, text: string, label: string) {
+  search.mockResolvedValueOnce([{ label, x: 2, y: 48 }]);
+  const input = screen.getByLabelText(field);
+  fireEvent.change(input, { target: { value: text } });
+  fireEvent.submit(input); // what pressing Enter does in a form
+  fireEvent.mouseDown(await screen.findByText(label));
 }
 
-describe('CalculatePage', () => {
-  test('renders the form and handles user input', async () => {
-    render(<CalculatePage />);
+beforeEach(() => {
+  search.mockReset();
+  (calculateMultimodalRoutes as jest.Mock).mockResolvedValue([route]);
+});
 
-    // Check if the title and subtitle are rendered
-    expect(screen.getByText('Calculate Your Carbon Footprint')).toBeInTheDocument();
-    expect(screen.getByText('Compare CO₂ emissions for your trip')).toBeInTheDocument();
+test('the summary shows the distance, duration and CO₂ of the route', async () => {
+  render(<CalculatePage />);
+  await pick('Departure', 'Paris', 'Paris, France');
+  await pick('Destination', 'Lyon', 'Lyon, France');
+  expect(await screen.findByTestId('distance-value')).toHaveTextContent('10.0 km');
+  expect(screen.getByTestId('duration-value')).toHaveTextContent('1h 0min');
+  expect(screen.getByTestId('emissions-value')).toHaveTextContent('500 g');
+});
 
-    // Check if the input fields are rendered
-    expect(screen.getByPlaceholderText('Departure')).toBeInTheDocument();
-    expect(screen.getByPlaceholderText('Destination')).toBeInTheDocument();
+test('editing an address clears the previous route', async () => {
+  render(<CalculatePage />);
+  await pick('Departure', 'Paris', 'Paris, France');
+  await pick('Destination', 'Lyon', 'Lyon, France');
+  expect(await screen.findByText('Route Information')).toBeInTheDocument();
 
-    // Fill in the input fields
-    fireEvent.change(screen.getByPlaceholderText('Departure'), { target: { value: 'Paris' } });
-    fireEvent.change(screen.getByPlaceholderText('Destination'), { target: { value: 'Lyon' } });
+  fireEvent.change(screen.getByLabelText('Departure'), { target: { value: 'Marseille' } });
+  await waitFor(() => expect(screen.queryByText('Route Information')).not.toBeInTheDocument());
+});
 
-    // Click on the search buttons
-    const searchButtons = screen.getAllByTitle(/Search the/);
-    fireEvent.click(searchButtons[0]);
-    fireEvent.click(searchButtons[1]);
+test('ignores the answer for a trip that changed meanwhile', async () => {
+  let answerFirst: (routes: unknown[]) => void = () => {};
+  (calculateMultimodalRoutes as jest.Mock)
+    .mockReturnValueOnce(new Promise((resolve) => { answerFirst = resolve; }))
+    .mockResolvedValueOnce([{ ...route, label: 'Second trip' }]);
+  render(<CalculatePage />);
+  await pick('Departure', 'Paris', 'Paris, France');
+  await pick('Destination', 'Lyon', 'Lyon, France');
+  await pick('Destination', 'Lille', 'Lille, France');
+  expect(await screen.findByTestId('mode-value')).toHaveTextContent('Second trip');
+  await act(async () => answerFirst([{ ...route, label: 'First trip' }]));
+  expect(screen.getByTestId('mode-value')).toHaveTextContent('Second trip');
+});
 
-    // Wait for the results to be displayed
-    await waitFor(() => {
-      expect(screen.getByTestId('distance-label')).toHaveTextContent('Distance:');
-      expect(screen.getByTestId('distance-value')).toHaveTextContent('10.0 km');
-      expect(screen.getByTestId('duration-label')).toHaveTextContent('Duration:');
-      expect(screen.getByTestId('duration-value')).toHaveTextContent('1h 0min');
-      expect(screen.getByTestId('emissions-label')).toHaveTextContent('CO₂ Emissions:');
-      expect(screen.getByTestId('emissions-value')).toHaveTextContent('500 g');
-    });
+test('picking another itinerary switches the summary', async () => {
+  const train = { ...route, label: 'Train + car', duration: 7200, co2Emissions: 2000 };
+  const car = { ...route, label: 'Car only', duration: 14400, co2Emissions: 74000 };
+  (calculateMultimodalRoutes as jest.Mock).mockResolvedValue([train, car]);
+  render(<CalculatePage />);
+  await pick('Departure', 'Paris', 'Paris, France');
+  await pick('Destination', 'Lyon', 'Lyon, France');
+  expect(await screen.findByTestId('mode-value')).toHaveTextContent('Train + car');
 
-    // Check if the map component is rendered
-    expect(screen.getByTestId('map-component')).toBeInTheDocument();
-  });
+  fireEvent.click(screen.getByRole('button', { name: 'Select Car only' }));
+  expect(screen.getByTestId('mode-value')).toHaveTextContent('Car only');
+  expect(screen.getByTestId('emissions-value')).toHaveTextContent('74000 g');
+});
+
+test('each step shows its label, distance, duration and CO₂', async () => {
+  const step = { mode: 'car', description: 'Drive to your destination', distance: 462500, duration: 17700, co2: 73993 };
+  (calculateMultimodalRoutes as jest.Mock).mockResolvedValue([{ ...route, label: 'Car only', steps: [step] }]);
+  render(<CalculatePage />);
+  await pick('Departure', 'Paris', 'Paris, France');
+  await pick('Destination', 'Lyon', 'Lyon, France');
+  const items = within((await screen.findByText('Trip steps')).parentElement!).getAllByRole('listitem');
+  expect(items).toHaveLength(1);
+  expect(items[0]).toHaveTextContent('🚗 CarDrive to your destination462.5 km4h 55min73993 g CO₂');
 });

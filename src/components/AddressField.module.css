@@ -1,0 +1,93 @@
+.field {
+  width: 100%;
+  text-align: left;
+}
+
+.label {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.row {
+  display: flex;
+  position: relative;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px;
+  font-size: 1rem;
+  border: 2px solid var(--outline);
+  border-radius: 5px;
+  color: var(--foreground);
+  background-color: var(--surface);
+}
+
+.input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.searchButton {
+  width: 50px;
+  border: none;
+  background-color: var(--fill);
+  color: white;
+  font-size: 1.2rem;
+  cursor: pointer;
+  border-radius: 0 5px 5px 0;
+  margin-left: -1px;
+  transition: background-color 0.2s;
+}
+
+.searchButton:hover {
+  background-color: var(--fill-hover);
+}
+
+.searchButton:disabled {
+  background-color: #6b6b6b;
+  cursor: wait;
+}
+
+.suggestions {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: calc(100% - 50px);
+  max-height: 200px;
+  overflow-y: auto;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0 0 5px 5px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  z-index: 1001;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.suggestion {
+  padding: 10px 15px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--border);
+  color: var(--foreground);
+  font-weight: 500;
+  transition: background-color 0.15s ease;
+}
+
+.suggestion:last-child {
+  border-bottom: none;
+}
+
+.suggestion:hover,
+.suggestion[aria-selected="true"] {
+  background-color: var(--tint-hover);
+}
+
+.message {
+  min-height: 1.5rem;
+  color: var(--foreground);
+}
