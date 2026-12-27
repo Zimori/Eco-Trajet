@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
 import styles from "./calculate.module.css";
-import { calculateMultimodalRoutes, RouteRequestError } from "@/lib/routeService";
+import { calculateMultimodalRoutes, RouteRequestError, type RouteStep, type RouteSummary } from "@/lib/routeService";
 import Image from "next/image";
 
 // Display helpers
@@ -34,27 +34,6 @@ export interface Suggestion {
   [key: string]: unknown;
 }
 
-export interface Step {
-  mode: string;
-  description: string;
-  duration?: number;
-  co2?: number;
-  geometry?: { coordinates: [number, number][] };
-  from?: [number, number];
-  to?: [number, number];
-  name?: string;
-}
-
-interface RouteInfo {
-  distance: number;
-  duration: number;
-  co2Emissions: number;
-  geometry: { coordinates: [number, number][] };
-  steps?: Step[];
-  label?: string;
-  railNote?: string;
-}
-
 export default function CalculatePage() {
   const [departure, setDeparture] = useState<string>("");
   const [destination, setDestination] = useState<string>("");
@@ -69,9 +48,9 @@ export default function CalculatePage() {
   const [backendMayBeDown, setBackendMayBeDown] = useState(false);
   const [selectedDeparture, setSelectedDeparture] = useState<Suggestion | null>(null);
   const [selectedDestination, setSelectedDestination] = useState<Suggestion | null>(null);
-  const [routeSteps, setRouteSteps] = useState<Step[]>([]);
-  const [routeInfo, setRouteInfo] = useState<RouteInfo | null>(null);
-  const [allRoutes, setAllRoutes] = useState<RouteInfo[]>([]);
+  const [routeSteps, setRouteSteps] = useState<RouteStep[]>([]);
+  const [routeInfo, setRouteInfo] = useState<RouteSummary | null>(null);
+  const [allRoutes, setAllRoutes] = useState<RouteSummary[]>([]);
   const provider = useRef<unknown>(null);
   const clickedOnSuggestion = useRef<boolean>(false);
   const departureInputRef = useRef<HTMLDivElement | null>(null);
@@ -431,51 +410,22 @@ export default function CalculatePage() {
           steps={routeSteps}
         />
       </div>
-      {/*  timeline, with duration and CO2 for each step */}
+      {/*  Distance, duration and CO2 of each step */}
       {routeSteps.length > 0 && (
         <div className={styles.stepsContainer}>
           <h3 className={styles.stepsTitle}>Trip steps</h3>
           <ol className={styles.stepsList}>
-            {/* Car only: one summary line that unfolds */}
-            {routeInfo?.label === 'Car only' ? (
-              <li className={styles.stepItem}>
-                <details>
-                  <summary>
-                    <span className={styles.stepMode}>{getModeIcon('car')} Car</span>
-                    <span className={styles.stepDesc}>Full car trip</span>
-                    <span className={styles.stepDuration}>{formatDuration(routeInfo.duration)}</span>
-                    <span className={styles.stepCO2}>{routeInfo.co2Emissions} g CO₂</span>
-                  </summary>
-                  <ol className={styles.stepsList}>
-                    {routeSteps.map((step: Step, idx: number) => (
-                      <li key={idx} className={styles.stepItem}>
-                        <span className={styles.stepMode}>{getModeIcon('car')}</span>
-                        <span className={styles.stepDesc}>{step.description}{step.name ? ` (${step.name})` : ''}</span>
-                        {step.duration != null && (
-                          <span className={styles.stepDuration}>{formatDuration(step.duration)}</span>
-                        )}
-                        {step.co2 !== undefined && (
-                          <span className={styles.stepCO2}>{step.co2} g CO₂</span>
-                        )}
-                      </li>
-                    ))}
-                  </ol>
-                </details>
+            {routeSteps.map((step, idx) => (
+              <li key={idx} className={styles.stepItem}>
+                <span className={styles.stepMode}>{getModeIcon(step.mode)} {capitalize(step.mode)}</span>
+                <span className={styles.stepDesc}>{step.description}</span>
+                {step.distance != null && (
+                  <span className={styles.stepDistance}>{formatDistance(step.distance)}</span>
+                )}
+                <span className={styles.stepDuration}>{formatDuration(step.duration)}</span>
+                <span className={styles.stepCO2}>{step.co2} g CO₂</span>
               </li>
-            ) : (
-              routeSteps.map((step: Step, idx: number) => (
-                <li key={idx} className={styles.stepItem}>
-                  <span className={styles.stepMode}>{getModeIcon(step.mode)} {capitalize(step.mode)}</span>
-                  <span className={styles.stepDesc}>{step.description}</span>
-                  {step.duration != null && (
-                    <span className={styles.stepDuration}>{formatDuration(step.duration)}</span>
-                  )}
-                  {step.co2 !== undefined && (
-                    <span className={styles.stepCO2}>{step.co2} g CO₂</span>
-                  )}
-                </li>
-              ))
-            )}
+            ))}
           </ol>
         </div>
       )}

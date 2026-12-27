@@ -47,7 +47,10 @@ describe("calculateMultimodalRoutes", () => {
 
     const train = routes.find((r) => r.label === "Train + car")!;
     expect(train.co2Emissions).toBe(1479);
-    expect(train.steps).toHaveLength(2);
+    expect(train.steps.map((s) => [s.description, s.distance])).toEqual([
+      ["Drive to the departure station", 1000],
+      ["Train to the arrival station", 450000],
+    ]);
 
     const car = routes.find((r) => r.label === "Car only")!;
     expect(car.co2Emissions).toBe(Math.round(465 * 160)); // ADEME factor shared with the backend
@@ -61,6 +64,7 @@ describe("calculateMultimodalRoutes", () => {
     const cars = routes.filter((r) => r.label === "Car only");
     expect(cars).toHaveLength(1);
     expect(cars[0].railNote).toBe("Outside French rail coverage: car only.");
+    expect(cars[0].steps.map((s) => s.description)).toEqual(["Drive to your destination"]);
     expect(routes.some((r) => r.label === "Train + car")).toBe(false);
   });
 

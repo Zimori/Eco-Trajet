@@ -43,6 +43,7 @@ const RAIL_UNAVAILABLE_NOTES: Record<RailUnavailableReason, string> = {
 export interface RouteStep {
   mode: string;
   description: string;
+  distance?: number;
   duration: number;
   co2: number;
   geometry?: GeoJsonLineString;
@@ -166,9 +167,16 @@ async function fetchRoadRoute(origin: Coordinates, destination: Coordinates): Pr
 }
 
 function backendRoute(itinerary: BackendItinerary): RouteSummary {
-  const steps = itinerary.segments.map((segment) => ({
+  // The API drops 0 m legs, so a road leg is placed by the train, not by its index. -1: no train.
+  const trainIndex = itinerary.segments.findIndex((segment) => segment.mode === "train");
+  const describe = (mode: string, index: number) => {
+    if (mode === "train") return "Train to the arrival station";
+    return index < trainIndex ? "Drive to the departure station" : "Drive to your destination";
+  };
+  const steps = itinerary.segments.map((segment, index) => ({
     mode: segment.mode,
-    description: segment.mode === "train" ? "Rail journey" : `${segment.mode} segment`,
+    description: describe(segment.mode, index),
+    distance: segment.distance_m,
     duration: segment.duration_s,
     co2: segment.co2_grams,
     ...(segment.geometry ? { geometry: segment.geometry } : {}),
@@ -190,15 +198,23 @@ function backendRoute(itinerary: BackendItinerary): RouteSummary {
   };
 }
 
-function roadOnly(label: string, mode: string, road: RoadRoute, duration: number, co2: number): RouteSummary {
-  const km = road.distance / 1000;
+const ROAD_STEP = {
+  car: "Drive to your destination",
+  bus: "Bus to your destination",
+  bike: "Cycle to your destination",
+  walk: "Walk to your destination",
+};
+
+function roadOnly(label: string, mode: keyof typeof ROAD_STEP, road: RoadRoute, seconds: number, co2: number): RouteSummary {
+  const distance = Math.round(road.distance);
+  const duration = Math.round(seconds);
   return {
     label,
-    distance: Math.round(road.distance),
-    duration: Math.round(duration),
+    distance,
+    duration,
     co2Emissions: co2,
     geometry: road.geometry,
-    steps: [{ mode, description: `${label} (${km.toFixed(1)} km)`, duration: Math.round(duration), co2, geometry: road.geometry }],
+    steps: [{ mode, description: ROAD_STEP[mode], distance, duration, co2, geometry: road.geometry }],
   };
 }
 
@@ -211,11 +227,11 @@ function busPlaneBus(origin: Coordinates, destination: Coordinates): RouteSummar
   const busOutKm = haversineKm(airportB, destination);
   const flightDuration = Math.round(hours(flightKm, KMH.plane));
   const steps: RouteStep[] = [
-    { mode: "bus", description: "Bus to the airport", duration: AIRPORT_TRANSFER_S, co2: grams(busInKm, G_CO2_PER_KM.bus), geometry: straightLine(origin, airportA) },
-    { mode: "wait", description: "Waiting at the airport", duration: AIRPORT_WAIT_S, co2: 0 },
-    { mode: "plane", description: `Flight (${flightKm.toFixed(1)} km)`, duration: flightDuration, co2: grams(flightKm, G_CO2_PER_KM.plane), geometry: straightLine(airportA, airportB) },
-    { mode: "wait", description: "Waiting at arrival airport", duration: AIRPORT_WAIT_S, co2: 0 },
-    { mode: "bus", description: "Bus from the airport to your destination", duration: AIRPORT_TRANSFER_S, co2: grams(busOutKm, G_CO2_PER_KM.bus), geometry: straightLine(airportB, destination) },
+    { mode: "bus", description: "Bus to the airport", distance: Math.round(busInKm * 1000), duration: AIRPORT_TRANSFER_S, co2: grams(busInKm, G_CO2_PER_KM.bus), geometry: straightLine(origin, airportA) },
+    { mode: "wait", description: "Wait at the departure airport", duration: AIRPORT_WAIT_S, co2: 0 },
+    { mode: "plane", description: "Flight to the arrival airport", distance: Math.round(flightKm * 1000), duration: flightDuration, co2: grams(flightKm, G_CO2_PER_KM.plane), geometry: straightLine(airportA, airportB) },
+    { mode: "wait", description: "Wait at the arrival airport", duration: AIRPORT_WAIT_S, co2: 0 },
+    { mode: "bus", description: "Bus to your destination", distance: Math.round(busOutKm * 1000), duration: AIRPORT_TRANSFER_S, co2: grams(busOutKm, G_CO2_PER_KM.bus), geometry: straightLine(airportB, destination) },
   ];
   return {
     label: "Bus + Plane + Bus",

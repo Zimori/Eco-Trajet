@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 // Renders the real calculate page (calculate.test.tsx only tests a mocked copy).
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import CalculatePage from '../page';
 import { calculateMultimodalRoutes } from '@/lib/routeService';
@@ -74,4 +74,15 @@ test('picking another itinerary switches the summary', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Select' }));
   expect(screen.getByTestId('mode-value')).toHaveTextContent('Car only');
   expect(screen.getByTestId('emissions-value')).toHaveTextContent('74000 g');
+});
+
+test('each step shows its label, distance, duration and CO₂', async () => {
+  const step = { mode: 'car', description: 'Drive to your destination', distance: 462500, duration: 17700, co2: 73993 };
+  (calculateMultimodalRoutes as jest.Mock).mockResolvedValue([{ ...route, label: 'Car only', steps: [step] }]);
+  await renderPage();
+  await pick('Departure', 'Paris', 'Paris, France');
+  await pick('Destination', 'Lyon', 'Lyon, France');
+  const items = within((await screen.findByText('Trip steps')).parentElement!).getAllByRole('listitem');
+  expect(items).toHaveLength(1);
+  expect(items[0]).toHaveTextContent('🚗 CarDrive to your destination462.5 km4h 55min73993 g CO₂');
 });

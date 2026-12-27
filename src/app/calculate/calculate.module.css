@@ -312,12 +312,14 @@
 }
 
 .stepDesc {
+  text-align: left;
   flex: 1 1 140px;
   color: var(--foreground);
   font-weight: 600;
   letter-spacing: 0.1px;
 }
 
+.stepDistance,
 .stepDuration {
   color: var(--primary);
   font-weight: 700;
@@ -351,6 +353,7 @@
   }
 
   .stepMode,
+  .stepDistance,
   .stepDuration,
   .stepCO2 {
     margin: 0;
