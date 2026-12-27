@@ -27,6 +27,15 @@ They are produced by `backend/scripts/seed_data.py` (`make seed`, ~10 s) from pu
 
 `--offline-demo` needs no network: it uses a committed Base Carbone excerpt (`backend/data/samples/`) and a hand-made graph of 9 hubs. The tests use the same demo data.
 
+Emission factors, in g CO₂e per passenger.km:
+
+| Mode | Base Carbone element | Factor |
+|---|---|---|
+| TGV (2022) | 43256 | 2.93 |
+| Intercités (2022) | 43272 | 7.5 |
+| TER (2022) | 43255 | 27.7 |
+| Car, average (2023) | 43809 | 160 |
+
 ## API
 
 ### GET /health

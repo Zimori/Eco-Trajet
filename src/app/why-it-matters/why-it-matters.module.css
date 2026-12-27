@@ -91,6 +91,13 @@
   font-size: 1.2rem;
   margin-top: 0.5rem;
 }
+.statSource {
+  display: inline-block;
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+  color: var(--muted);
+  text-decoration: underline;
+}
 .statsGrid {
   margin: 2rem 0;
   display: grid;

@@ -35,7 +35,7 @@ export default function Header() {
         <ul className={styles.navLinks}>
           <li><Link href="/calculate">Try our calculations</Link></li>
           <li><Link href="/why-it-matters">Why It Matters</Link></li>
-          <li><Link href="/about-us">About Us</Link></li>
+          <li><Link href="/about-us">About</Link></li>
         </ul>
         <div className={styles.actions}>
           <label className={styles.switch}>

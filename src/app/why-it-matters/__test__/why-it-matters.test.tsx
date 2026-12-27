@@ -12,8 +12,9 @@ describe('WhyItMattersPage', () => {
     // Check for the "Climate Change and Transportation" section
     expect(screen.getByRole('heading', { level: 2, name: 'Climate Change and Transportation' })).toBeInTheDocument();
     expect(screen.getAllByText(/carbon footprint/i).length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText('24%')).toBeInTheDocument();
-    expect(screen.getByText('of global CO₂ emissions come from transportation')).toBeInTheDocument();
+    expect(screen.getByText('34%')).toBeInTheDocument();
+    // Every figure links to its source
+    expect(screen.getAllByRole('link', { name: /SDES|ADEME/ })).toHaveLength(4);
 
     // Check for the "Our Mission" section
     expect(screen.getByRole('heading', { level: 2, name: 'Our Mission' })).toBeInTheDocument();

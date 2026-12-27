@@ -22,7 +22,7 @@ describe('Header', () => {
 
     expect(screen.getByText(/Try our calculations/i)).toBeInTheDocument();
     expect(screen.getByText(/Why It Matters/i)).toBeInTheDocument();
-    expect(screen.getByText(/About Us/i)).toBeInTheDocument();
+    expect(screen.getByText("About")).toBeInTheDocument();
     expect(screen.queryByText(/Sign In/i)).not.toBeInTheDocument();
   });
 

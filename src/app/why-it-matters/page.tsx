@@ -5,11 +5,25 @@ import Link from "next/link";
 import Image from "next/image";
 
 export default function WhyItMattersPage() {
+  const sdesTransport = {
+    source: "SDES, 2025 figures (in French)",
+    url: "https://www.statistiques.developpement-durable.gouv.fr/edition-numerique/chiffres-cles-transports/fr/18-emissions-de-gaz-a-effet",
+  };
   const stats = [
-    { value: "24%", label: "of global CO₂ emissions come from transportation" },
-    { value: "72%", label: "of transport emissions come from road vehicles" },
-    { value: "7%",  label: "annual growth rate of aviation emissions" },
-    { value: "0.05 kg", label: "CO₂ per passenger-km by train (vs 0.17 kg by car)" },
+    { value: "34%", label: "of France’s greenhouse gas emissions come from transport, the largest source", ...sdesTransport },
+    {
+      value: "94%",
+      label: "of those transport emissions come from the road",
+      source: "SDES, climate figures (in French)",
+      url: "https://www.statistiques.developpement-durable.gouv.fr/edition-numerique/chiffres-cles-du-climat/fr/12-emissions-de-ges-des-transports",
+    },
+    { value: "55%", label: "come from private cars alone", ...sdesTransport },
+    {
+      value: "2.9 g",
+      label: "CO₂e per passenger-km by TGV, against 160 g by car",
+      source: "ADEME Base Carbone V23.6",
+      url: "https://data.ademe.fr/datasets/base-carboner",
+    },
   ];
 
   const articles = [
@@ -94,6 +108,9 @@ export default function WhyItMattersPage() {
               <div key={idx} className={styles.statCard}>
                 <div className={styles.statValue}>{stat.value}</div>
                 <div className={styles.statLabel}>{stat.label}</div>
+                <a href={stat.url} target="_blank" rel="noopener noreferrer" className={styles.statSource}>
+                  {stat.source}
+                </a>
               </div>
             ))}
           </div>
