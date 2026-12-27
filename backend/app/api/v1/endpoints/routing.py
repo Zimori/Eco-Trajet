@@ -121,6 +121,9 @@ class Geocoder(Protocol):
     async def geocode(self, address: str) -> tuple[float, float]: ...
 
 
+NOMINATIM_INTERVAL_S = 1.1  # the public service allows one request per second
+
+
 class NominatimGeocoder:
     """Minimal async geocoder; inject a different provider in production."""
 
@@ -131,11 +134,25 @@ class NominatimGeocoder:
     ) -> None:
         self.client = client or httpx.AsyncClient(timeout=10)
         self.base_url = base_url
+        self._lock = asyncio.Lock()
+        self._next_call = 0.0
+        # shortcut: never emptied and per process, use a shared cache for a public deployment
+        self._found: dict[str, tuple[float, float]] = {}
 
     async def aclose(self) -> None:
         await self.client.aclose()
 
     async def geocode(self, address: str) -> tuple[float, float]:
+        async with self._lock:
+            if address not in self._found:
+                await asyncio.sleep(self._next_call - time.monotonic())
+                try:
+                    self._found[address] = await self._search(address)
+                finally:
+                    self._next_call = time.monotonic() + NOMINATIM_INTERVAL_S
+            return self._found[address]
+
+    async def _search(self, address: str) -> tuple[float, float]:
         try:
             response = await self.client.get(
                 self.base_url,
@@ -174,7 +191,7 @@ def create_routing_router(
         summary="Calculate a multimodal itinerary",
         description=(
             "Matches nearby rail stations, calculates road access and egress "
-            "with OSRM, and computes the shortest rail path with ADEME carbon metrics."
+            "with OSRM, and computes the fastest rail path with ADEME carbon metrics."
         ),
         responses={
             422: {"description": "Invalid coordinates."},

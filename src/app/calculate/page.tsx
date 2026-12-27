@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
 import styles from "./calculate.module.css";
 import { calculateMultimodalRoutes, RouteRequestError, type RouteStep, type RouteSummary } from "@/lib/routeService";
+import { searchPlaces, type Suggestion } from "@/lib/geocode";
 import Image from "next/image";
 
 // Display helpers
@@ -27,13 +28,6 @@ function getModeIcon(mode: string) {
 // Leaflet needs the browser: load the map on the client only
 const MapComponent = dynamic(() => import("@/components/MapComponent"), { ssr: false });
 
-export interface Suggestion {
-  label: string;
-  x: number;
-  y: number;
-  [key: string]: unknown;
-}
-
 export default function CalculatePage() {
   const [departure, setDeparture] = useState<string>("");
   const [destination, setDestination] = useState<string>("");
@@ -51,30 +45,13 @@ export default function CalculatePage() {
   const [routeSteps, setRouteSteps] = useState<RouteStep[]>([]);
   const [routeInfo, setRouteInfo] = useState<RouteSummary | null>(null);
   const [allRoutes, setAllRoutes] = useState<RouteSummary[]>([]);
-  const provider = useRef<unknown>(null);
   const clickedOnSuggestion = useRef<boolean>(false);
   const departureInputRef = useRef<HTMLDivElement | null>(null);
   const destinationInputRef = useRef<HTMLDivElement | null>(null);
   const departureSuggestionsRef = useRef<HTMLUListElement | null>(null);
   const destinationSuggestionsRef = useRef<HTMLUListElement | null>(null);
 
-  // Load the OpenStreetMap search provider on the client only
   useEffect(() => {
-    let isMounted = true;
-    async function loadProvider() {
-      if (typeof window !== "undefined") {
-        if (isMounted) {
-          provider.current = new (await import('leaflet-geosearch')).OpenStreetMapProvider({
-            params: {
-              'accept-language': 'en',
-              countrycodes: 'fr,be,ch',
-            }
-          });
-        }
-      }
-    }
-    loadProvider();
-
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as Node;
       const clickedInDepartureInput = departureInputRef.current && departureInputRef.current.contains(target);
@@ -90,27 +67,19 @@ export default function CalculatePage() {
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => {
-      isMounted = false;
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
 
   // Address search
   const searchDeparture = async () => {
-    if (!departure || departure.length < 2 || !provider.current) return;
+    if (departure.length < 2) return;
     try {
       setLoadingDeparture(true);
       setShowDepartureSuggestions(false);
-      type GeoSearchResult = { label: string; x: number; y: number };
-      const searchProvider = provider.current as { search: (params: { query: string }) => Promise<GeoSearchResult[]> };
-      const results = await searchProvider.search({ query: departure });
-      const limitedResults: Suggestion[] = results.slice(0, 5).map((r) => ({
-        label: r.label,
-        x: r.x,
-        y: r.y
-      }));
-      setDepartureResults(limitedResults);
-      setShowDepartureSuggestions(limitedResults.length > 0);
+      const results = await searchPlaces(departure);
+      setDepartureResults(results);
+      setShowDepartureSuggestions(results.length > 0);
     } catch (error) {
       console.error("Error searching for locations:", error);
     } finally {
@@ -119,20 +88,13 @@ export default function CalculatePage() {
   };
 
   const searchDestination = async () => {
-    if (!destination || destination.length < 2 || !provider.current) return;
+    if (destination.length < 2) return;
     try {
       setLoadingDestination(true);
       setShowDestinationSuggestions(false);
-      type GeoSearchResult = { label: string; x: number; y: number };
-      const searchProvider = provider.current as { search: (params: { query: string }) => Promise<GeoSearchResult[]> };
-      const results = await searchProvider.search({ query: destination });
-      const limitedResults: Suggestion[] = results.slice(0, 5).map((r) => ({
-        label: r.label,
-        x: r.x,
-        y: r.y
-      }));
-      setDestinationResults(limitedResults);
-      setShowDestinationSuggestions(limitedResults.length > 0);
+      const results = await searchPlaces(destination);
+      setDestinationResults(results);
+      setShowDestinationSuggestions(results.length > 0);
     } catch (error) {
       console.error("Error searching for locations:", error);
     } finally {
