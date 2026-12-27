@@ -80,7 +80,6 @@
   padding: 1.5rem;
   border-radius: 8px;
   text-align: center;
-  margin: 2rem 0;
 }
 .statValue {
   font-size: 3rem;
@@ -93,6 +92,7 @@
   margin-top: 0.5rem;
 }
 .statsGrid {
+  margin: 2rem 0;
   display: grid;
   gap: 1rem;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -160,4 +160,11 @@
 }
 .articleButton:hover {
   background-color: var(--fill-hover);
+}
+
+/* Phone: this image would sit under the page title and make it hard to read */
+@media (max-width: 768px) {
+  .deco1 {
+    display: none;
+  }
 }

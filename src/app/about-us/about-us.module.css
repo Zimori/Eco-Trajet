@@ -40,6 +40,8 @@
 }
 
 .container {
+  position: relative;
+  z-index: 1; /* above the decorative images */
   max-width: 1200px;
   margin: 0 auto;
   padding: 2rem 1rem;
