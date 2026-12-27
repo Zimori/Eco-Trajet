@@ -54,19 +54,21 @@ def test_cors_rejects_unlisted_origin():
     assert "access-control-allow-origin" not in response.headers
 
 
-def test_zero_length_road_leg_is_dropped():
-    def road(km):
-        return RoadSegment(mode="car", distance_km=km, duration_minutes=km, geometry={})
+def road(km):
+    return RoadSegment(mode="car", distance_km=km, duration_minutes=km, geometry={})
 
-    def co2(mode, km):
-        return EmissionBreakdown(
-            mode=mode, distance_km=km, factor_gco2e_km_passenger=1, emissions_gco2e=km
-        )
 
+def co2(mode, km):
+    return EmissionBreakdown(
+        mode=mode, distance_km=km, factor_gco2e_km_passenger=1, emissions_gco2e=km
+    )
+
+
+def rail_trip():
     rail = RailSegment(
         station_origin_uic="1", station_dest_uic="2", distance_km=200, duration_minutes=60, steps=[]
     )
-    result = ItineraryResult(
+    return ItineraryResult(
         origin=(0, 0),
         destination=(1, 1),
         access=road(5),
@@ -78,6 +80,10 @@ def test_zero_length_road_leg_is_dropped():
         origin_station_distance_km=1,
         destination_station_distance_km=0,
     )
+
+
+def test_zero_length_road_leg_is_dropped():
+    result = rail_trip()
     response = _to_response(result, "test", 1.0)
     assert [s.mode for s in response.segments] == ["car", "train"]
     assert response.totals.distance_totale == 205_000

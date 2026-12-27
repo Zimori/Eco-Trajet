@@ -11,6 +11,8 @@ import httpx
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, ConfigDict, Field
 
+from ....core.config import Settings
+from ....services.late_share import LateShareForecasts, load_late_share_forecasts
 from ....services.multimodal_engine import (
     EmissionBreakdown,
     ItineraryInputError,
@@ -44,6 +46,14 @@ class ItineraryRequest(BaseModel):
     destination: Coordinate
 
 
+class ExpectedLateShare(BaseModel):
+    """Share of trains expected to arrive late on a route in a month, not one train's risk."""
+
+    share: float = Field(ge=0, le=1)
+    month: str
+    train_type: str
+
+
 class SegmentDetail(BaseModel):
     """Serializable segment representation consumed by agents and clients."""
 
@@ -52,6 +62,7 @@ class SegmentDetail(BaseModel):
     duration_s: int = Field(ge=0)
     co2_grams: int = Field(ge=0)
     geometry: dict | None = None
+    expected_late_share: ExpectedLateShare | None = None
 
 
 class CarbonMetrics(BaseModel):
@@ -70,6 +81,7 @@ class ItineraryMetadata(BaseModel):
     execution_time_ms: float = Field(ge=0)
     rail_available: bool
     rail_unavailable_reason: RailUnavailableReason | None = None
+    late_share_model_version: str | None = None
 
 
 class ItineraryResponse(BaseModel):
@@ -146,6 +158,9 @@ def create_routing_router(
     """Create an isolated router with explicit engine and geocoder dependencies."""
     router = APIRouter()
     ademe_database_version = engine.matcher.database_version
+    late_shares = load_late_share_forecasts(
+        Settings.from_env().data_dir / "expected_late_share.json"
+    )
 
     def get_engine() -> MultimodalRoutingEngine:
         return engine
@@ -176,7 +191,10 @@ def create_routing_router(
             destination = (request.destination.lat, request.destination.lon)
             result = await routing_engine.resolve_full_multimodal_itinerary(origin, destination)
             return _to_response(
-                result, ademe_database_version, (time.perf_counter() - started_at) * 1000
+                result,
+                ademe_database_version,
+                (time.perf_counter() - started_at) * 1000,
+                late_shares,
             )
         except (ItineraryInputError, ValueError) as exc:
             raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(exc)) from exc
@@ -253,18 +271,31 @@ def _segment(
     )
 
 
+def _expected_late_share(
+    rail: RailSegment, late_shares: LateShareForecasts, date: datetime
+) -> ExpectedLateShare | None:
+    forecast = late_shares.get(rail.station_origin_uic, rail.station_dest_uic, date)
+    if forecast is None:
+        return None
+    return ExpectedLateShare(month=f"{date:%Y-%m}", **forecast.model_dump())
+
+
 def _to_response(
-    result: ItineraryResult, ademe_database_version: str, execution_time_ms: float
+    result: ItineraryResult,
+    ademe_database_version: str,
+    execution_time_ms: float,
+    late_shares: LateShareForecasts | None = None,
 ) -> ItineraryResponse:
+    now = datetime.now(UTC)
     access_co2 = result.emissions[0]
     segments = [_segment(result.access, result.access.mode, access_co2)]
     reliability = 0.0
     if result.rail is not None and result.egress is not None:
         _, rail_co2, egress_co2 = result.emissions
-        segments += [
-            _segment(result.rail, "train", rail_co2),
-            _segment(result.egress, result.egress.mode, egress_co2),
-        ]
+        train = _segment(result.rail, "train", rail_co2)
+        if late_shares is not None:
+            train.expected_late_share = _expected_late_share(result.rail, late_shares, now)
+        segments += [train, _segment(result.egress, result.egress.mode, egress_co2)]
         station_km = result.origin_station_distance_km + result.destination_station_distance_km
         reliability = max(0.0, 1.0 - station_km / 60.0)
     reliability = round(reliability, 3)
@@ -278,12 +309,13 @@ def _to_response(
             co2_total=sum(item.co2_grams for item in segments),
         ),
         metadata=ItineraryMetadata(
-            timestamp=datetime.now(UTC),
+            timestamp=now,
             matching_reliability_score=reliability,
             confidence_score=reliability,
             ademe_database_version=ademe_database_version,
             execution_time_ms=round(execution_time_ms, 3),
             rail_available=result.rail is not None,
             rail_unavailable_reason=result.rail_unavailable_reason,
+            late_share_model_version=late_shares.model_version if late_shares else None,
         ),
     )
