@@ -19,13 +19,20 @@ export const metadata: Metadata = {
   description: "Calculate your carbon footprint, reduce your impact",
 };
 
+// Runs before the first paint, so a dark page never flashes light: saved choice, else the system's.
+const themeScript = `document.documentElement.dataset.theme =
+  localStorage.getItem("theme") ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >

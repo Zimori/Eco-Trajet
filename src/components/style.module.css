@@ -2,11 +2,11 @@
 
 .header {
   font-family: 'Manrope', sans-serif;
-  background: #ffffff;
+  background: var(--surface);
   padding: 5px 20px;
   display: flex;
   justify-content: center;
-  border-bottom: 2px solid #e0f2e9;
+  border-bottom: 2px solid var(--tint);
 }
 
 .nav {
@@ -29,6 +29,11 @@
   max-height: 100%;
 }
 
+/* The logo is dark green on transparent */
+:global([data-theme="dark"]) .logo img {
+  filter: brightness(2.5);
+}
+
 .navLinks {
   display: flex;
   list-style: none;
@@ -38,7 +43,7 @@
 
 .navLinks li a {
   text-decoration: none;
-  color: #064420;
+  color: var(--primary);
   font-size: 1.1rem;
   font-weight: bold;
 }
@@ -70,7 +75,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: #ccc;
+  background-color: var(--muted);
   transition: 0.4s;
   border-radius: 20px;
 }
@@ -82,13 +87,13 @@
   width: 14px;
   left: 3px;
   bottom: 3px;
-  background-color: white;
+  background-color: var(--surface);
   transition: 0.4s;
   border-radius: 50%;
 }
 
 input:checked + .slider {
-  background-color: #064420;
+  background-color: var(--accent);
 }
 
 input:checked + .slider:before {
@@ -116,9 +121,4 @@ input:checked + .slider:before {
   .navLinks li {
     text-align: center;
   }
-}
-
-/* Unstyled mode */
-.no-style * {
-  all: unset !important;
 }

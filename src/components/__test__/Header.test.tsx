@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import Header from '../Header';
 import '@testing-library/jest-dom';
 import React from 'react';
@@ -24,6 +24,17 @@ describe('Header', () => {
     expect(screen.getByText(/Why It Matters/i)).toBeInTheDocument();
     expect(screen.getByText(/About Us/i)).toBeInTheDocument();
     expect(screen.queryByText(/Sign In/i)).not.toBeInTheDocument();
-    expect(screen.getByRole('checkbox', { name: /page styles/i })).toBeInTheDocument();
+  });
+
+  test('the switch follows the page theme, changes it and remembers it', () => {
+    document.documentElement.dataset.theme = 'dark'; // what the layout script does
+    render(<Header />);
+    const toggle = screen.getByRole('switch', { name: 'Dark mode' });
+    expect(toggle).toBeChecked();
+
+    fireEvent.click(toggle);
+    expect(toggle).not.toBeChecked();
+    expect(document.documentElement.dataset.theme).toBe('light');
+    expect(localStorage.getItem('theme')).toBe('light');
   });
 });

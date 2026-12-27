@@ -1,15 +1,44 @@
 @import "tailwindcss";
 
+/* Every colour of the site. Text on its background is at least 4.5:1 (WCAG AA) in both themes. */
 :root {
   --background: #e0f2e9;
+  --surface: #ffffff;
+  --tint: #e0f2e9;
+  --tint-hover: #b6e2d3;
   --foreground: #171717;
+  --muted: #5c6660;
+  --primary: #064420;
+  --accent: #187a50;
+  --outline: #064420;
+  --border: #cccccc;
+  --fill: #064420;
+  --fill-hover: #043017;
+  --badge: #187a50;
+  --co2: #8a5a00;
+  --co2-tint: #fff4dc;
+  --overlay: rgba(255, 255, 255, 0.7);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #e0f2e9; 
-    --foreground: #171717; 
-  }
+/* Set on <html> by the script in layout.tsx, then by the header switch */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #0f1a14;
+  --surface: #18261e;
+  --tint: #22382c;
+  --tint-hover: #2e4b3b;
+  --foreground: #e6efe9;
+  --muted: #a9b8af;
+  --primary: #a8dcbc;
+  --accent: #5cc794;
+  --outline: #4f8a6a;
+  --border: #3a5145;
+  --fill: #1f7a4c;
+  --fill-hover: #186340;
+  --badge: #1f7a4c;
+  --co2: #f2c879;
+  --co2-tint: #3d3016;
+  --overlay: rgba(15, 26, 20, 0.7);
 }
 
 body {

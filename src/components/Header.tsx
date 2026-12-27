@@ -1,24 +1,25 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import styles from "./style.module.css";
 import Image from "next/image";
 import Link from "next/link";
 
 export default function Header() {
-  const [noStyle, setNoStyle] = useState(false);
+  const [dark, setDark] = useState(false);
 
-  const toggleStyle = () => {
-    if (noStyle) {
-      document.body.classList.remove("no-style");
-    } else {
-      document.body.classList.add("no-style");
-    }
-    setNoStyle(!noStyle);
+  // The script in layout.tsx picks the theme before the first paint; the switch follows it.
+  useEffect(() => setDark(document.documentElement.dataset.theme === "dark"), []);
+
+  const toggleTheme = () => {
+    const theme = dark ? "light" : "dark";
+    setDark(!dark);
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem("theme", theme);
   };
 
   return (
-    <header className={`${styles.header} ${noStyle ? styles.noStyle : ""}`}>
+    <header className={styles.header}>
       <nav className={styles.nav}>
         <div className={styles.logo}>
           <Link href="/">
@@ -38,7 +39,7 @@ export default function Header() {
         </ul>
         <div className={styles.actions}>
           <label className={styles.switch}>
-            <input type="checkbox" onChange={toggleStyle} aria-label="Turn page styles off" />
+            <input type="checkbox" role="switch" checked={dark} onChange={toggleTheme} aria-label="Dark mode" />
             <span className={styles.slider}></span>
           </label>
         </div>

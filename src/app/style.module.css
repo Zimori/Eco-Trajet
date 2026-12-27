@@ -5,7 +5,7 @@
   align-items: center;
   justify-content: space-between;
   height: 100vh;
-  background-color: #e0f2e9;
+  background-color: var(--background);
   font-family: 'Manrope', sans-serif;
   padding: 0 140px;
 }
@@ -18,12 +18,12 @@
 .title {
   font-size: 3rem;
   font-weight: 700;
-  color: #064420;
+  color: var(--primary);
 }
 
 .subtitle {
   font-size: 1.5rem;
-  color: #064420;
+  color: var(--primary);
   margin-top: 20px;
 }
 

@@ -5,7 +5,7 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  background-color: #e0f2e9;
+  background-color: var(--background);
   font-family: 'Manrope', sans-serif;
   padding: 20px;
   min-height: 100vh;
@@ -16,12 +16,12 @@
 .title {
   font-size: 2.5rem;
   font-weight: 700;
-  color: #000;
+  color: var(--foreground);
 }
 
 .subtitle {
   font-size: 1.2rem;
-  color: #064420;
+  color: var(--primary);
   margin-top: 10px;
 }
 
@@ -42,15 +42,19 @@
 .inputField {
   padding: 12px;
   font-size: 1rem;
-  border: 2px solid #064420;
+  border: 2px solid var(--outline);
   border-radius: 5px;
   width: 100%;
-  color: #000; 
-  background-color: #fff;
+  color: var(--foreground);
+  background-color: var(--surface);
+}
+
+.inputField::placeholder {
+  color: var(--muted);
 }
 
 .inputField:focus {
-  border-color: #043017;
+  border-color: var(--primary);
   outline: none;
 }
 
@@ -69,7 +73,7 @@
   width: 50px;
   height: auto;
   border: none;
-  background-color: #064420;
+  background-color: var(--fill);
   color: white;
   font-size: 1.2rem;
   cursor: pointer;
@@ -79,7 +83,7 @@
 }
 
 .searchButton:hover {
-  background-color: #043017;
+  background-color: var(--fill-hover);
 }
 
 .searchButton:disabled {
@@ -96,8 +100,8 @@
   width: 100%;
   max-height: 200px;
   overflow-y: auto;
-  background-color: white;
-  border: 1px solid #ccc;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 0 0 5px 5px;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
   z-index: 1001;
@@ -110,8 +114,8 @@
   padding: 10px 15px;
   cursor: pointer;
   text-align: left;
-  border-bottom: 1px solid #f0f0f0;
-  color: #222; 
+  border-bottom: 1px solid var(--border);
+  color: var(--foreground);
   font-weight: 500; 
   transition: background-color 0.15s ease;
 }
@@ -121,47 +125,7 @@
 }
 
 .suggestionItem:hover {
-  background-color: #e0f2e9;
-}
-
-/* Loading indicator */
-.loadingItem {
-  padding: 10px 15px;
-  text-align: center;
-  color: #666;
-  font-size: 0.9rem;
-  font-style: italic;
-  background-color: #f9f9f9;
-}
-
-/* No results message */
-.noResults {
-  padding: 10px 15px;
-  text-align: center;
-  color: #999;
-  font-size: 0.9rem;
-  background-color: #f9f9f9;
-}
-
-.button {
-  padding: 12px 20px;
-  font-size: 1.2rem;
-  color: white;
-  background-color: #064420;
-  border: none;
-  border-radius: 5px;
-  cursor: pointer;
-  margin-top: 10px;
-}
-
-.button:hover {
-  background-color: #043017;
-}
-
-.result {
-  font-size: 1.5rem;
-  margin-top: 20px;
-  color: #333;
+  background-color: var(--tint);
 }
 
 .mapContainer {
@@ -171,7 +135,7 @@
   margin-top: 30px;
   border-radius: 10px;
   overflow: hidden;
-  border: 2px solid #064420;
+  border: 2px solid var(--outline);
 }
 
 /* Decorative images */
@@ -197,7 +161,7 @@
 /* Results */
 
 .resultsContainer {
-  background-color: white;
+  background-color: var(--surface);
   border-radius: 10px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   padding: 20px;
@@ -207,7 +171,7 @@
 }
 
 .resultsTitle {
-  color: #064420;
+  color: var(--primary);
   font-size: 1.5rem;
   margin-bottom: 15px;
   text-align: center;
@@ -215,7 +179,7 @@
 
 .routeMode {
   text-align: center;
-  color: #1b8a5a;
+  color: var(--accent);
   font-weight: 700;
   margin: -10px 0 0;
 }
@@ -229,7 +193,7 @@
 }
 
 .resultItem {
-  background: #fff;
+  background: var(--surface);
   border-radius: 16px;
   box-shadow: 0 2px 8px rgba(0,0,0,0.07);
   padding: 24px 20px 16px 20px;
@@ -240,21 +204,21 @@
   align-items: center;
   position: relative;
   transition: box-shadow 0.2s, border 0.2s;
-  border: 2px solid transparent;
+  border: 2px solid var(--tint);
 }
 
 .resultItem:hover {
   box-shadow: 0 4px 16px rgba(0,0,0,0.13);
-  border: 2px solid #1b8a5a;
+  border: 2px solid var(--accent);
 }
 
 .selectedRoute {
-  border: 2px solid #1b8a5a;
+  border: 2px solid var(--accent);
   box-shadow: 0 4px 16px rgba(27,138,90,0.13);
 }
 
 .selectedBadge {
-  background: #1b8a5a;
+  background: var(--badge);
   color: #fff;
   font-size: 0.85rem;
   border-radius: 8px;
@@ -266,8 +230,8 @@
 
 .selectButton {
   margin-top: 10px;
-  background: #e0f2e9;
-  color: #064420;
+  background: var(--tint);
+  color: var(--primary);
   border: none;
   border-radius: 8px;
   padding: 6px 16px;
@@ -277,25 +241,25 @@
 }
 
 .selectButton:hover {
-  background: #b6e2d3;
+  background: var(--tint-hover);
 }
 
 .resultLabel {
   font-weight: 700;
   font-size: 1.1rem;
   margin-bottom: 8px;
-  color: #1b8a5a;
+  color: var(--accent);
 }
 
 .resultValue {
   font-size: 1rem;
   margin-bottom: 4px;
-  color: #222;
+  color: var(--foreground);
 }
 
 .stepsContainer {
   margin: 32px auto 0 auto;
-  background: #fff;
+  background: var(--surface);
   border-radius: 12px;
   box-shadow: 0 2px 8px rgba(0,0,0,0.07);
   padding: 24px 24px 16px 24px;
@@ -306,7 +270,7 @@
 .stepsTitle {
   font-size: 1.3rem;
   font-weight: 700;
-  color: #064420;
+  color: var(--primary);
   margin-bottom: 18px;
   text-align: left;
 }
@@ -323,9 +287,9 @@
   align-items: flex-start;
   gap: 16px;
   padding: 14px 0 14px 0;
-  border-bottom: 1px solid #e0f2e9;
+  border-bottom: 1px solid var(--tint);
   font-size: 1.08rem;
-  color: #1a1a1a;
+  color: var(--foreground);
   font-weight: 600;
 }
 
@@ -336,7 +300,7 @@
 .stepMode {
   min-width: 70px;
   color: #fff;
-  background: #064420;
+  background: var(--fill);
   border-radius: 6px;
   padding: 3px 10px;
   font-size: 0.98rem;
@@ -349,28 +313,28 @@
 
 .stepDesc {
   flex: 1 1 140px;
-  color: #222;
+  color: var(--foreground);
   font-weight: 600;
   letter-spacing: 0.1px;
 }
 
 .stepDuration {
-  color: #064420;
+  color: var(--primary);
   font-weight: 700;
   margin-left: 12px;
   font-size: 0.98rem;
-  background: #e0f2e9;
+  background: var(--tint);
   border-radius: 5px;
   padding: 2px 8px;
   display: inline-block;
 }
 
 .stepCO2 {
-  color: #8a5a00;
+  color: var(--co2);
   font-weight: 700;
   margin-left: 8px;
   font-size: 0.98rem;
-  background: #fff4dc;
+  background: var(--co2-tint);
   border-radius: 5px;
   padding: 2px 8px;
   white-space: nowrap;
