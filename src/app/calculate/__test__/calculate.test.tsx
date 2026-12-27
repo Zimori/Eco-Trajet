@@ -78,7 +78,7 @@ test('picking another itinerary switches the summary', async () => {
 
   fireEvent.click(screen.getByRole('button', { name: 'Select Car only' }));
   expect(screen.getByTestId('mode-value')).toHaveTextContent('Car only');
-  expect(screen.getByTestId('emissions-value')).toHaveTextContent('74000 g');
+  expect(screen.getByTestId('emissions-value')).toHaveTextContent('74.0 kg');
 });
 
 test('each step shows its label, distance, duration and CO₂', async () => {
@@ -89,5 +89,5 @@ test('each step shows its label, distance, duration and CO₂', async () => {
   await pick('Destination', 'Lyon', 'Lyon, France');
   const items = within((await screen.findByText('Trip steps')).parentElement!).getAllByRole('listitem');
   expect(items).toHaveLength(1);
-  expect(items[0]).toHaveTextContent('🚗 CarDrive to your destination462.5 km4h 55min73993 g CO₂');
+  expect(items[0]).toHaveTextContent('🚗 CarDrive to your destination462.5 km4h 55min74.0 kg CO₂');
 });

@@ -6,7 +6,6 @@ import styles from "./calculate.module.css";
 import { calculateMultimodalRoutes, RouteRequestError, type RouteStep, type RouteSummary } from "@/lib/routeService";
 import type { Suggestion } from "@/lib/geocode";
 import AddressField from "@/components/AddressField";
-import Image from "next/image";
 
 // Display helpers
 function capitalize(str: string) {
@@ -100,25 +99,14 @@ export default function CalculatePage() {
     }
   };
 
+  const formatCo2 = (grams: number) => {
+    return grams < 1000
+      ? `${grams} g`
+      : `${(grams / 1000).toFixed(1)} kg`;
+  };
+
   return (
     <div className={styles.container}>
-      {/* Decorative images */}
-      <Image
-        src="/images/calculate/deco1.png"
-        alt="Decoration 1"
-        className={styles.deco1}
-        width={500}
-        height={300}
-      />
-      <Image
-        src="/images/calculate/deco2.png"
-        alt="Decoration 2"
-        className={styles.deco2}
-        width={500}
-        height={300}
-      />
-
-      {/* Main content */}
       <h1 className={styles.title}>Calculate Your Carbon Footprint</h1>
       <p className={styles.subtitle}>Compare CO₂ emissions for your trip</p>
 
@@ -154,12 +142,12 @@ export default function CalculatePage() {
             <div className={styles.resultItem}>
               <span className={styles.resultLabel} data-testid="emissions-label">CO₂ Emissions:</span>
               <span className={styles.resultValue} data-testid="emissions-value">
-                {routeInfo.co2Emissions} g
+                {formatCo2(routeInfo.co2Emissions)}
               </span>
             </div>
           </div>
           {routeInfo.railNote && (
-            <p role="status" data-testid="rail-note">{routeInfo.railNote}</p>
+            <p role="status" className={styles.railNote} data-testid="rail-note">{routeInfo.railNote}</p>
           )}
         </div>
       )}
@@ -176,7 +164,7 @@ export default function CalculatePage() {
                 <span className={styles.resultLabel}>{route.label}</span>
                 <span className={styles.resultValue}>{formatDistance(route.distance)}</span>
                 <span className={styles.resultValue}>{formatDuration(route.duration)}</span>
-                <span className={styles.resultValue}>{route.co2Emissions} g CO₂</span>
+                <span className={styles.resultValue}>{formatCo2(route.co2Emissions)} CO₂</span>
                 {route === routeInfo ? (
                   <span className={styles.selectedBadge}>Selected</span>
                 ) : (
@@ -219,7 +207,7 @@ export default function CalculatePage() {
                   <span className={styles.stepDistance}>{formatDistance(step.distance)}</span>
                 )}
                 <span className={styles.stepDuration}>{formatDuration(step.duration)}</span>
-                <span className={styles.stepCO2}>{step.co2} g CO₂</span>
+                <span className={styles.stepCO2}>{formatCo2(step.co2)} CO₂</span>
               </li>
             ))}
           </ol>

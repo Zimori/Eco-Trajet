@@ -44,26 +44,6 @@
   border: 2px solid var(--outline);
 }
 
-/* Decorative images */
-
-.deco1 {
-  position: absolute;
-  top: 20px;
-  left: 20px;
-  width: 150px;
-  height: auto;
-  z-index: -1;
-}
-
-.deco2 {
-  position: absolute;
-  bottom: 20px;
-  right: 20px;
-  width: 150px;
-  height: auto;
-  z-index: -1;
-}
-
 /* Results */
 
 .resultsContainer {
@@ -90,10 +70,14 @@
   margin: -10px 0 0;
 }
 
+.railNote {
+  margin-top: 16px;
+}
+
 .resultsGrid {
   display: flex;
   flex-wrap: wrap;
-  gap: 24px;
+  gap: 16px;
   justify-content: center;
   margin-top: 16px;
 }
@@ -103,8 +87,7 @@
   border-radius: 16px;
   box-shadow: 0 2px 8px rgba(0,0,0,0.07);
   padding: 24px 20px 16px 20px;
-  min-width: 220px;
-  min-height: 160px;
+  min-width: 200px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -170,7 +153,7 @@
   box-shadow: 0 2px 8px rgba(0,0,0,0.07);
   padding: 24px 24px 16px 24px;
   width: 100%;
-  max-width: 600px;
+  max-width: 800px;
 }
 
 .stepsTitle {
@@ -213,7 +196,6 @@
   font-weight: 700;
   letter-spacing: 0.5px;
   text-align: center;
-  margin-right: 8px;
   display: inline-block;
 }
 
@@ -229,7 +211,6 @@
 .stepDuration {
   color: var(--primary);
   font-weight: 700;
-  margin-left: 12px;
   font-size: 0.98rem;
   background: var(--tint);
   border-radius: 5px;
@@ -240,7 +221,6 @@
 .stepCO2 {
   color: var(--co2);
   font-weight: 700;
-  margin-left: 8px;
   font-size: 0.98rem;
   background: var(--co2-tint);
   border-radius: 5px;
@@ -248,7 +228,7 @@
   white-space: nowrap;
 }
 
-/* Phone: tighter box, the step row wraps (badges go under the label) */
+/* Phone: tighter box, all the badges go under the label */
 @media (max-width: 600px) {
   .stepsContainer {
     padding: 16px;
@@ -258,10 +238,7 @@
     gap: 8px;
   }
 
-  .stepMode,
-  .stepDistance,
-  .stepDuration,
-  .stepCO2 {
-    margin: 0;
+  .stepDesc {
+    flex-basis: calc(100% - 120px);
   }
 }
